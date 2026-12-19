@@ -1,0 +1,9 @@
+#!/bin/sh
+mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev; mount -t tmpfs tmp /tmp
+exec > /dev/ttyAMA0 2>&1 < /dev/ttyAMA0
+echo "SECU_BOOT"; ls /dev/tee* 2>&1
+/usr/sbin/tee-supplicant -d
+sleep 2
+/usr/bin/secu_host 50
+echo "SECU_EXIT"
+poweroff -f

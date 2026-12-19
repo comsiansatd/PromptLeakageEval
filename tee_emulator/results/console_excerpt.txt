@@ -1,0 +1,23 @@
+[    0.000000] OF: reserved mem: 0x000000000e100000..0x000000000effffff (15360 KiB) nomap non-reusable optee_core@e100000
+[    0.000000] OF: reserved mem: 0x0000000042000000..0x00000000421fffff (2048 KiB) nomap non-reusable optee_shm@42000000
+[    2.144463] optee: probing for conduit method.
+[    2.149905] optee: revision 4.4 (8f645256efc0dc66)
+[    2.159895] optee: Asynchronous notifications enabled
+[    2.160457] optee: dynamic shared memory is enabled
+[    2.186347] optee: initialized driver
+SECU_BOOT
+{"allocmax_bytes": 12517376, "res": "0"}
+{"L": 64, "dim": 64, "kv_bytes": 32768, "load_s": 0.012265, "tee_step_mean_s": 0.005366, "tee_step_min_s": 0.002475, "plain_step_mean_s": 0.000108, "plain_step_min_s": 0.000065, "steps": 50, "plain_y0": 0.148483}
+{"L": 128, "dim": 64, "kv_bytes": 65536, "load_s": 0.024649, "tee_step_mean_s": 0.006866, "tee_step_min_s": 0.002876, "plain_step_mean_s": 0.000182, "plain_step_min_s": 0.000112, "steps": 50, "plain_y0": -0.105921}
+{"L": 256, "dim": 64, "kv_bytes": 131072, "load_s": 0.042170, "tee_step_mean_s": 0.005442, "tee_step_min_s": 0.002618, "plain_step_mean_s": 0.000256, "plain_step_min_s": 0.000222, "steps": 50, "plain_y0": 0.007406}
+{"L": 512, "dim": 64, "kv_bytes": 262144, "load_s": 0.056751, "tee_step_mean_s": 0.007285, "tee_step_min_s": 0.003033, "plain_step_mean_s": 0.000597, "plain_step_min_s": 0.000476, "steps": 50, "plain_y0": -0.044041}
+{"L": 1024, "dim": 64, "kv_bytes": 524288, "load_s": 0.109458, "tee_step_mean_s": 0.006907, "tee_step_min_s": 0.003915, "plain_step_mean_s": 0.001094, "plain_step_min_s": 0.000920, "steps": 50, "plain_y0": -0.077581}
+{"L": 2048, "dim": 64, "kv_bytes": 1048576, "load_s": 0.219155, "tee_step_mean_s": 0.008502, "tee_step_min_s": 0.005275, "plain_step_mean_s": 0.002293, "plain_step_min_s": 0.001820, "steps": 50, "plain_y0": -0.064146}
+{"L": 3072, "dim": 64, "kv_bytes": 1572864, "load_s": 0.303416, "tee_step_mean_s": 0.010829, "tee_step_min_s": 0.006683, "plain_step_mean_s": 0.003272, "plain_step_min_s": 0.002855, "steps": 50, "plain_y0": -0.029359}
+{"L": 4096, "dim": 64, "kv_bytes": 2097152, "load_s": 0.529512, "tee_step_mean_s": 0.010968, "tee_step_min_s": 0.008066, "plain_step_mean_s": 0.004545, "plain_step_min_s": 0.004098, "steps": 50, "plain_y0": -0.022030}
+{"L": 5120, "dim": 64, "kv_bytes": 2621440, "load_s": 0.510055, "tee_step_mean_s": 0.014936, "tee_step_min_s": 0.009650, "plain_step_mean_s": 0.005342, "plain_step_min_s": 0.004975, "steps": 50, "plain_y0": 0.035974}
+{"L": 6144, "dim": 64, "kv_bytes": 3145728, "load_s": 0.602997, "tee_step_mean_s": 0.014022, "tee_step_min_s": 0.010452, "plain_step_mean_s": 0.006404, "plain_step_min_s": 0.005866, "steps": 50, "plain_y0": 0.025600}
+{"L": 7168, "dim": 64, "kv_bytes": 3670016, "load_s": 0.820283, "tee_step_mean_s": 0.014908, "tee_step_min_s": 0.011558, "plain_step_mean_s": 0.007381, "plain_step_min_s": 0.006889, "steps": 50, "plain_y0": -0.000918}
+{"L": 8192, "dim": 64, "kv_bytes": 4194304, "load": "failed ffff000c"}
+SECU_DONE
+SECU_EXIT
