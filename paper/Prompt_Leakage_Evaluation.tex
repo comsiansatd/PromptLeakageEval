@@ -1,0 +1,1086 @@
+% =====================================================================
+%  Submission to: Elsevier journal (target to be confirmed)
+% =====================================================================
+\documentclass[preprint,review,12pt]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\renewcommand{\qedsymbol}{}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{framed}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage[a4paper,top=0.75in,bottom=0.85in,left=0.85in,right=0.85in]{geometry}
+
+% Journal guidance may ask for double spacing; single-line spacing used
+% with tight margins to fit within the 35-page limit
+\singlespacing
+
+% Aggressive float placement so figures/tables stay near their text
+% references and waste no whitespace
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.90}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.90}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{6}
+\setcounter{dbltopnumber}{4}
+
+% Reduce space around floats
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+
+% Compact list spacing
+\setlength{\parskip}{2pt}
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,pdftitle={Evaluating Differential Privacy and Trusted Execution against Prompt Leakage in Local Large Language Model Inference},pdfauthor={Sheikh Tahir Bakhsh, Cardiff Metropolitan University},pdfcreator={},pdfproducer={}}
+
+\biboptions{numbers}
+
+\journal{Elsevier}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{observation}{Observation}
+
+\newcommand{\eps}{\varepsilon}
+
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Evaluating Differential Privacy and Trusted Execution against Prompt Leakage in Local Large Language Model Inference}
+
+\author[kau-it]{Rayan A. Alsemmeari}
+\author[cardiff]{Sheikh Tahir Bakhsh\corref{cor1}}
+\ead{sbakhsh@cardiffmet.ac.uk}
+\author[nz]{Noor Zaman Jhanjhi}
+\author[mh]{Mamoona Humayun}
+
+\affiliation[kau-it]{organization={Department of Information Technology, Faculty of Computing and Information Technology, King Abdulaziz University},
+            city={Jeddah},
+            postcode={21589},
+            country={Saudi Arabia}}
+\affiliation[cardiff]{organization={Department of Cyber Security, Cardiff School of Technologies, Cardiff Metropolitan University},
+            city={Cardiff},
+            postcode={CF5 2YB},
+            country={United Kingdom}}
+\affiliation[nz]{organization={School of Computing and Artificial Intelligence, Faculty of Engineering and Technology, Sunway University},
+            addressline={Bandar Sunway},
+            city={Petaling Jaya},
+            postcode={47500},
+            state={Selangor},
+            country={Malaysia}}
+\affiliation[mh]{organization={Department of Computer Science, School of Science and Technology, Nottingham Trent University},
+            addressline={Clifton Lane},
+            city={Nottingham},
+            postcode={NG11 8NS},
+            country={United Kingdom}}
+
+\cortext[cor1]{Corresponding author.}
+
+\begin{abstract}
+Large language models (LLMs) run locally still expose user prompts through memory, the key--value (KV) cache, their outputs, and timing. Defences combine differential-privacy (DP) substitution of sensitive tokens with a trusted execution environment (TEE), but what each layer contributes is rarely measured. We build such a pipeline and measure each layer against a mechanism-aware attacker, using a labelled synthetic corpus, simulated observation channels, real text, and four open-weight LLMs. TEE isolation is modelled, not measured, and no edge device was used, so every leakage figure is conditional on isolation holding. Three findings emerge. First, replacing detected tokens removes the most leakage, isolation accounts for the pipeline's advantage over other input defences, and the real models confirm that the KV cache exposes the prompt exactly. Second, at realistic per-token budgets DP within a candidate cell behaves as uniform resampling, so the detector and the cell set leakage. Third, against an attacker that knows identifier types, typed-placeholder redaction leaks less than substitution and, with client-side restoration, matches its entity-question accuracy on 7B models. At the 58\% detector recall measured on real court text, the pipeline loses its advantage over perturbing every token.
+\end{abstract}
+
+\begin{keyword}
+Privacy-preserving inference \sep Differential privacy \sep Trusted execution environment \sep Prompt leakage \sep Large language models
+\end{keyword}
+
+
+\end{frontmatter}
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+Large language models now run on phones, single-board computers, and embedded accelerators~\cite{xu2025resource,zheng2025edgellmsurvey}. Local inference avoids network latency, and it keeps prompts off the network, where even encrypted streamed responses reveal their topic and key entities through packet lengths~\cite{li2026promptecho}. It does not keep prompts private on the device itself. A prompt passes through tokenisation buffers, embeddings, activations, the key--value (KV) cache, and the output, and it shapes the timing of every decoding step. Each of these is visible to some co-resident software, and recent work recovers prompts from them, including direct inversion of the KV cache~\cite{song2025earlybird,luo2026shadowcache,das2025llmsurvey,yao2024llmsecurity}. We call this class of attacks \emph{prompt leakage}.
+
+The problem matters most in the settings that motivate local inference in the first place. Clinical notes, financial records, and human-resources correspondence contain names, dates, account numbers, diagnoses, and medications, and users move such tasks to a device precisely because they do not want the text to leave it. A defence for this setting has to meet three requirements at once. It must limit what an adversary on the same device can reconstruct, it must leave the model's answers useful, and it must fit the memory and latency budget of edge hardware. These requirements pull in different directions, because the strongest protections either perturb the text the model reads or slow down the computation.
+
+Single mechanisms cover only part of this surface. Homomorphic encryption and secure multi-party computation protect the computation but remain orders of magnitude too slow for interactive inference on a device~\cite{luo2026cryptollm,lu2025bumblebee}. A TrustZone TEE is fast but small, so weights and caches must be streamed through untrusted memory~\cite{xu2025edgellm,wang2026tzllm}. Input perturbation with DP~\cite{tong2025inferdpt,feyisetan2020textdp} bounds what the model sees, but not what the device exposes while computing. Layered designs that combine these mechanisms are therefore attractive~\cite{yang2024penetralium,zhang2024privacyasst}, yet they are usually evaluated by their combined result, which hides whether every layer earns its cost.
+
+The gap we address is therefore specific. Existing DP-based prompt protection is reported through its budget $\eps$ and an aggregate attack score, which does not show whether the budget, the choice of tokens to perturb, or the candidate set is doing the work. DP alone cannot cover memory and timing, so a TEE has to be added, but once it is added the published hybrid systems~\cite{yang2024penetralium,zhang2024privacyasst} do not separate the leakage that isolation removes from the leakage that perturbation removes. What is missing is a comparative evaluation of the individual layers against one attacker that knows the mechanism. This study differs from those hybrid frameworks in its aim: the pipeline is a vehicle for that measurement, and we report where a layer adds nothing.
+
+We build a pipeline with a privacy layer (detection, fragmentation, and DP substitution), a secure-execution layer (attested key agreement and authenticated encryption into a TEE), and a runtime layer (a constant-time decoding slot and an output monitor). We then measure each layer separately with an attacker that knows the mechanism.
+
+\textit{Scope of the claims.} This is a model-based evaluation, and its central figures are conditional. TEE isolation is a stipulation of the leakage harness, not a measurement: the memory channels are closed by assumption, so the finding that closing them matters most says how much is at stake if isolation holds, not that a device achieves it. The observation channels are simulated, utility and latency are measured on proxies and on a host CPU and data-centre GPUs, and no edge device was used, so whether the latency budget of edge hardware is met is untested. The detector reaches 87\% recall on the synthetic corpus but 58\% on real court text, and at that recall the pipeline no longer has the lowest leakage (Section~\ref{sec:res-types}). What the study does provide is a decomposition of leakage by layer and by channel under fixed, explicit assumptions, which Section~\ref{sec:limits} ties to the claims they restrict.
+
+The contribution is evaluative. The individual mechanisms are established, and what is new is a measurement of how much each one protects, under one attacker and one set of channels. The paper makes three findings:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item \emph{The DP guarantee of selective substitution is narrow in practice.} We state the substitution layer's guarantee as $\eps$-DP conditional on the mask, the schedule, and the cells, give what this conditional guarantee does and does not protect, and show that the disclosed cell, not $\eps$, sets the protection: varying $\eps$ from 0.3 to 8 changes leakage by less than 0.3 points (Sections~\ref{sec:privacy}, \ref{sec:res-types}, and~\ref{sec:res-eps}).
+\item \emph{The layers contribute very unequally, channel by channel.} Replacing the detected tokens has the largest single effect (28.8 points of mean leakage), whatever mechanism replaces them. Modelled TEE isolation removes most memory-channel leakage (14.7 points), a conditional result since isolation is assumed, and it is what separates the pipeline from the other input defences; selective DP substitution leaks more than perturbing every token on the output channel; the constant-time slot closes a residual timing channel worth 0.5 points; and fragmentation, the sensitivity-weighted schedule, and the output monitor give no measurable benefit (Sections~\ref{sec:res-main} and~\ref{sec:res-ablation}).
+\item \emph{Simpler choices beat DP substitution.} Cells built per identifier type, or plain redaction of the flagged tokens, roughly halve leakage relative to DP substitution over shape-based cells (Section~\ref{sec:res-ablation}). On real models, substitution followed by restoring the originals keeps entity answers far more usable than redaction with opaque placeholders, but redaction with typed placeholders such as \texttt{[MEDICATION\_1]} closes most of that gap on small models and all of it on 7B models, while still leaking less (Section~\ref{sec:res-real}).
+\end{enumerate}
+These findings rest on an open implementation of the three layers, with real cryptography (X25519, HKDF, AES-256-GCM, ECDSA attestation) and a software model of the TEE that records which buffers each adversary can read, and on a reproducible harness with a 12{,}000-prompt synthetic corpus carrying token-level gold labels, six attacks, five baselines, ablations, and an attacker that performs exact Bayesian inversion of the DP mechanism. The channels and the isolation are simulated in the main experiments, and we test the channel assumptions, utility, and latency on four real open-weight LLMs from two families (Section~\ref{sec:res-real}); isolation is the one layer we cannot measure.
+
+Two of these findings have consequences beyond this pipeline. The first is that a formal DP guarantee over a set of candidate tokens says little about protection when the set contains few plausible alternatives of the same kind, a point that applies to any method that substitutes within a fixed neighbourhood. The second is that selective protection inherits the error profile of its detector, so recall by identifier type is a more informative figure than overall recall. Both are easy to overlook when a defence is reported through a single aggregate score.
+
+The remainder of the paper is organised as follows. Section~\ref{sec:related} reviews attacks that reconstruct prompts, privacy-preserving inference, and trusted hardware. Section~\ref{sec:design} defines the threat model and the pipeline and states the DP guarantee with its caveats. Section~\ref{sec:method} describes the corpus, the attacker, the attacks, and the baselines. Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} discusses their implications and limitations, and Section~\ref{sec:conclusion} concludes and outlines future work.
+
+
+% =====================================================================
+\section{Related Work}\label{sec:related}
+
+This section reviews prompt-reconstruction attacks, privacy-preserving inference, and trusted hardware for edge inference. Fig.~\ref{fig:landscape} summarises which mechanisms representative approaches combine.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/fig1_mechanism_matrix.png}
+\caption{\small Mechanisms combined by representative approaches and by our pipeline. Hatched: included but with no measurable benefit in our ablations (Section~\ref{sec:res-ablation}).}
+\label{fig:landscape}
+\end{figure}
+
+\textit{Prompt-reconstruction attacks.} Training-data extraction showed that models reproduce memorised text verbatim~\cite{carlini2021extracting}. At inference time, model outputs can be inverted to recover the prompt~\cite{morris2024lminversion}, embeddings leak attributes of their inputs~\cite{pan2020privacyrisks}, and sentence embeddings can be inverted to recover most of the original text~\cite{morris2023embeddings}. Shared KV caches leak prompts through timing~\cite{song2025earlybird,wu2025kvleak}, and the cached keys and values can themselves be inverted into the prompt~\cite{luo2026shadowcache}. Prompt-caching timing differences are detectable in production APIs~\cite{gu2025promptcaching}, and packet lengths of encrypted streamed responses reveal their content~\cite{li2026promptecho}. Injected instructions add a further route by which prompts and context can be exfiltrated~\cite{liu2024promptinjection}. These attacks target remote multi-tenant serving, but a co-resident process on an edge device can probe the same state more directly. As a body of evidence, however, this literature has two gaps for our setting. Each study demonstrates one channel against an unprotected system, so it shows that a channel exists but not how much of it survives a given defence. And the attacks are rarely adapted to the defence: an inversion model trained on clean outputs is a weaker adversary than one that knows which tokens were substituted and how. Defences evaluated only against such unadapted attacks can therefore appear stronger than they are.
+
+\textit{Privacy-preserving inference.} DP~\cite{dwork2014algorithmic} has been applied to text through calibrated perturbation of word embeddings~\cite{feyisetan2020textdp}, to the forward pass~\cite{du2023dpforward}, and to inference prompts by perturbing every token~\cite{tong2025inferdpt}. PrivacyAsst~\cite{zhang2024privacyasst} combines attribute shuffling with encryption. Selective methods depend on detecting what to protect, a problem studied as de-identification of clinical notes~\cite{dernoncourt2017deid} and as text anonymisation more generally~\cite{pilan2022tab}. Recent work extends prompt sanitisation to multi-turn dialogue by reusing perturbations of recurring tokens~\cite{zheng2026dp3} and to response-aware replacement with local reconstruction of the answer~\cite{moon2026symmetra}. DP-SGD~\cite{abadi2016dpsgd} protects training data rather than prompts. Cryptographic inference avoids trusting the device but remains too slow for interactive use on edge hardware~\cite{luo2026cryptollm,lu2025bumblebee}.
+
+The DP line of work has three weaknesses that bear directly on prompt protection. Its guarantees are relative: a mechanism that substitutes within a neighbourhood of candidate tokens protects a value only among those candidates, and the neighbourhood itself is disclosed. Its budgets are hard to compare, because some methods spend $\eps$ on each token and others on a whole prompt, and per-token budgets compose into large totals over a long prompt. And its cost falls on utility, since perturbing every token degrades the text the model reads, while perturbing only detected tokens moves the risk to the detector. None of these methods addresses what the device exposes during computation, so on their own they leave the memory and timing channels open.
+
+\textit{Trusted hardware.} Arm TrustZone separates a secure world from the rich OS~\cite{pinto2019trustzone}, although its trusted applications have a history of exploitable flaws~\cite{cerdeira2020sok}. Confidential computing is now widely used to protect machine-learning workloads~\cite{mo2024confidentialml}, but shielding only part of a model inside a TEE can still leak what is left outside~\cite{zhang2024nopriv}. Slalom~\cite{tramer2019slalom} offloads linear layers from an enclave to an untrusted accelerator, TZ-LLM runs LLM inference inside TrustZone on mobile devices~\cite{wang2026tzllm}, and Arm's Confidential Compute Architecture now brings confidential virtual machines to Android~\cite{kuhne2026android}. Penetralium~\cite{yang2024penetralium} combines a TEE with perturbation for generic deep networks. Trusted hardware is not a complete answer either. A TEE protects only what fits inside it, and a secure heap of tens of megabytes cannot hold the weights and caches of a multi-billion-parameter model, so state is streamed or evicted through untrusted memory, where its access pattern remains visible. Isolation does not hide timing, which has to be handled separately~\cite{ge2018timing}. The outputs leave the enclave by design, so a TEE alone does nothing against reconstruction from responses. And every component moved into the secure world enlarges the trusted computing base, whose record of vulnerabilities is the main argument against moving more~\cite{cerdeira2020sok}.
+
+\textit{Evaluation practice.} Three habits in this literature make layered defences hard to compare. First, privacy is often reported through the budget $\eps$ alone, although the meaning of $\eps$ depends on the neighbouring relation: a guarantee over a small candidate set~\cite{feyisetan2020textdp,tong2025inferdpt} and a guarantee over the whole vocabulary are different statements at the same $\eps$. Second, empirical attacks are frequently run without knowledge of the defence, whereas an attacker who knows the mechanism can invert it, as inversion attacks on outputs and embeddings show~\cite{morris2024lminversion,morris2023embeddings}. Third, systems that combine several mechanisms are usually evaluated as a whole~\cite{yang2024penetralium,zhang2024privacyasst}, so a mechanism that contributes nothing remains in the design. Work on text anonymisation has made a related point about detection, namely that masking predefined categories is not the same as preventing re-identification and that recall has to be assessed per category~\cite{pilan2022tab}. On the systems side, studies of TEE-shielded partitions show that the parts of a computation left outside the enclave determine what leaks~\cite{zhang2024nopriv}, which is the situation of a sanitiser that runs in the normal world.
+
+\textit{Position of this work.} The pipeline combines selective DP substitution with TEE isolation and runtime controls. Our aim is less to propose a stronger combination than to measure what each part contributes, including where the combination does worse than a simpler baseline. In contrast to the practice described above, we state the neighbouring relation explicitly, give the attacker the mechanism, the cells, the mask, and a prior over values, and remove each stage in turn. We also keep the baselines on the same cells and the same attacker, so that differences between methods reflect their mechanisms and not their vocabularies.
+
+% =====================================================================
+\section{Threat Model and System Design}\label{sec:design}
+
+This section defines the adversaries, the trust boundary, and the pipeline, and states the DP guarantee of the substitution layer together with what it does not cover.
+
+\subsection{Threat Model}\label{sec:threat}
+
+We consider an adversary characterised by the channels it observes:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item $\mathcal{A}_{\mathrm{API}}$: black-box access to model outputs, including repeated queries.
+\item $\mathcal{A}_{\mathrm{mem}}$: an adversary that obtains the \emph{residue} of inference in normal-world memory (activations, KV cache, embeddings) but has no live access to the sanitiser while it runs. Ordinary process isolation stops one user-space process from reading another's heap, so this adversary is not a peer process reading the heap. It covers the realistic routes by which inference state leaves the inference process: memory of a GPU or NPU shared with other applications and not cleared between them, pages written to swap, compressed RAM, or hibernation images, shared buffers between the runtime and the accelerator driver, crash dumps and logs, and, most importantly, a \emph{later} compromise or forensic capture of the device that reads whatever state persists after inference has finished.
+\item $\mathcal{A}_{\mathrm{tim}}$: a process that measures per-token decoding latency, for example through a shared prefix cache~\cite{song2025earlybird}.
+\item $\mathcal{A}_{\mathrm{kern}}$: a privileged normal-world process that is active \emph{while} the prompt is processed. It can read the sanitiser's buffers while they exist, but not secure-world memory.
+\end{itemize}
+The distinction between $\mathcal{A}_{\mathrm{mem}}$ and $\mathcal{A}_{\mathrm{kern}}$ is one of timing. A live kernel adversary already holds the plaintext prompt, so isolating the KV cache from it gains nothing, and we claim no protection against it. A snapshot or post-compromise adversary arrives after the sanitiser has encrypted and zeroised its buffers; what it can still read is the residue, and the TEE determines whether that residue exists in the normal world at all. This is the adversary for which isolation matters, and A-KV and A-Act (Section~\ref{sec:attacks}) model it.
+Network observers are out of scope because inference is local, and physical attacks (electromagnetic emanation, cold boot, fault injection) are out of scope because they need hardware countermeasures. A compromised TEE removes the memory and timing protections, but not the DP guarantee of the substitution layer, which is applied before the TEE is entered.
+
+\subsection{Design Goals}\label{sec:goals}
+
+The design follows from three goals. The first is to reduce reconstruction of sensitive tokens through every channel in scope: outputs, normal-world memory, and decoding time. The second is to leave text that carries no personal data unchanged, so that utility is lost only where protection is applied. The third is to add little latency, because interactive use on edge hardware leaves a small margin; we take 15\% of unprotected latency as the target. Each layer serves one goal and is matched to one adversary. DP substitution limits what $\mathcal{A}_{\mathrm{API}}$ learns from outputs, because the model never sees the original flagged values. Encryption into the TEE and the secure-heap KV cache address $\mathcal{A}_{\mathrm{mem}}$: the residue it might capture either never leaves the secure world or leaves it only under a session key that is destroyed when the session ends. The constant-time slot addresses $\mathcal{A}_{\mathrm{tim}}$. Substitution is selective to serve the second goal, and this choice makes the detector part of the trusted path: whatever it misses receives no protection from the privacy layer.
+
+One exposure remains by construction. The sanitiser runs in the normal world, so the prompt, the sanitised prompt, and the embeddings exist in plaintext until Stage 3 completes, and $\mathcal{A}_{\mathrm{kern}}$ can read them during that window. This limits what the design claims. Against $\mathcal{A}_{\mathrm{mem}}$, which captures state after the fact, and $\mathcal{A}_{\mathrm{tim}}$, an unprivileged process, the plaintext lives in the sanitiser's private address space for a few milliseconds (Table~\ref{tab:latency}) and is zeroised after encryption, so it is not part of the residue. Against $\mathcal{A}_{\mathrm{kern}}$, that is, a compromised rich OS, the design offers no protection of the prompt: a kernel-level adversary can read the sanitiser's memory during Stages 1 to 3, or simply read the prompt where the application or the keyboard produces it. The pipeline therefore protects the inference computation and its residue (activations, KV cache, timing) from a compromised OS, but not the prompt itself, and we do not claim otherwise.
+
+The sanitiser's attack surface is the tokeniser, the token classifier, the regular expressions, and the cell tables. Moving these into the trusted application would close the window for prompts that reach the TEE over a trusted input path, at the cost of a larger trusted computing base, whose record of vulnerabilities~\cite{cerdeira2020sok} is the argument against it, and of secure-heap memory that the model also needs. The detector used here is small (a hashed linear classifier and regular expressions, 2.7\,ms per prompt), so the performance cost would be minor; the security cost is the added parsing code inside the secure world. We keep the sanitiser outside, treat the window as residual exposure, and leave an in-TEE sanitiser, which would also need a trusted input path to be meaningful, as an open design option.
+
+\subsection{Pipeline and Trust Boundary}\label{sec:arch}
+
+Fig.~\ref{fig:arch} shows the pipeline and Algorithm~\ref{alg:pipeline} gives it in pseudocode. In this study the cryptography of Algorithm~\ref{alg:pipeline} is executed, and the isolation of its secure-world steps is modelled (Section~\ref{sec:method}). A sanitiser process in the normal world receives the prompt, detects sensitive tokens (Stage 1), fragments the prompt and substitutes the flagged tokens under DP (Stage 2), embeds the sanitised prompt, and encrypts the embeddings under a session key agreed with the TEE (Stage 3). Only the ciphertext crosses into the secure world, which decrypts it, runs inference (Stage 4), keeps the KV cache in its secure heap for prompts of up to 512 tokens, monitors the output distribution, and releases each token at a fixed time slot. Table~\ref{tab:buffers} lists where each buffer resides and who can read it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig2_architecture.png}
+\caption{\small The pipeline and its trust boundary; only the ciphertext $E^\star$ enters the secure world.}
+\label{fig:arch}
+\end{figure}
+
+\begin{algorithm}[t]
+\caption{Pipeline inference for one prompt}
+\label{alg:pipeline}
+\small
+\begin{algorithmic}[1]
+\Require prompt $x_{1:n}$, budget $\eps$, cells $\mathcal{C}$, session key $k_t$
+\Ensure response $\hat{y}$
+\Statex \textit{Normal world (sanitiser)}
+\For{$t \gets 1$ \textbf{to} $n$} \Comment{Stage 1, Eq.~\ref{eq:sigma}}
+  \State $\sigma_t \gets \alpha\,p^{\mathrm{ner}}_t + \beta\,r_t$; \ $m_t \gets \mathbb{1}[\sigma_t > \tau_\sigma]$
+\EndFor
+\State $\mathcal{F} \gets \Call{Fragment}{x, m}$ \Comment{Stage 2, Eq.~\ref{eq:frag}}
+\State $\eps_t \gets \eps \cdot \mathrm{softmax}_{t:\,m_t=1}(-\sigma_t/T_{\mathrm{sch}})$ \Comment{Eq.~\ref{eq:budget}}
+\State $\tilde{x} \gets x$
+\ForAll{$F \in \mathcal{F}$}
+  \ForAll{$t \in F$ with $m_t = 1$}
+    \If{$x_t$ already has a surrogate $c^\star$ in $F$}
+      \State $\tilde{x}_t \gets c^\star$ \Comment{post-processing}
+    \Else
+      \State draw $\tilde{x}_t = c \in \mathcal{C}(x_t)$ with $\Pr[c] \propto \exp\bigl(\eps_t\,u(x_t,c)/2\Delta_u\bigr)$ \Comment{Eq.~\ref{eq:expmech}}
+    \EndIf
+  \EndFor
+\EndFor
+\State $E \gets \Call{Embed}{\tilde{x}}$; \ $E^\star \gets \mathrm{AES\mbox{-}GCM}_{k_t}(E)$ with a fresh IV \Comment{Stage 3}
+\State zeroise $x$, $\tilde{x}$, $E$; send $E^\star$ to the TEE
+\Statex \textit{Secure world (trusted application)}
+\State $E \gets \mathrm{Decrypt}_{k_t}(E^\star)$; \textbf{abort} if authentication fails
+\For{each decoding step $s$} \Comment{Stage 4}
+  \State $p_s \gets \Call{Decode}{E, \mathrm{KV}}$; if $n > 512$, evict KV pages under AES-GCM
+  \State $g_s \gets \max\bigl(0, \sum_{s' = s-W+1}^{s} [D_{\mathrm{KL}}(p_{s'} \,\|\, p^{\mathrm{ref}}) - \tau_0]\bigr)$ \Comment{CUSUM monitor}
+  \State \textbf{if} $g_s > h$ \textbf{then abort}
+  \State release $\hat{y}_s$ at the end of slot $\Delta_t$
+\EndFor
+\State \Return $\hat{y}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[t]
+\centering
+\small
+\caption{\small Buffer residency on the native TEE path, as modelled in the implementation.}
+\label{tab:buffers}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Buffer & Location & Lifetime & Readable by \\
+\midrule
+Prompt $x$, mask $m$ & sanitiser (normal world) & Stages 1--3 & $\mathcal{A}_{\mathrm{kern}}$ \\
+Sanitised prompt $\tilde{x}$ & sanitiser (normal world) & Stages 1--3 & $\mathcal{A}_{\mathrm{kern}}$ \\
+Embeddings $E$ & sanitiser (normal world) & until Stage 3 & $\mathcal{A}_{\mathrm{kern}}$ \\
+Ciphertext $E^\star$ & shared buffer & transfer only & all (ciphertext only) \\
+Activations, logits & secure heap & generation & none in scope \\
+KV cache, $n \le 512$ & secure heap & generation & none in scope \\
+KV pages, $n > 512$ & normal world, AES-GCM & generation & all (ciphertext and access pattern) \\
+Output $\hat{y}$ & host application & application & $\mathcal{A}_{\mathrm{API}}$, $\mathcal{A}_{\mathrm{mem}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Privacy Layer}\label{sec:privacy}
+
+\textit{Detection.} Each token $t$ receives a sensitivity score
+\begin{equation}
+\sigma_t = \alpha\, p^{\mathrm{ner}}_t + \beta\, r_t,
+\label{eq:sigma}
+\end{equation}
+where $p^{\mathrm{ner}}_t$ is the probability from a token classifier and $r_t \in \{0,1\}$ marks a regular-expression match for structured identifiers. Tokens with $\sigma_t > \tau_\sigma$ form the mask $m$. Clinical text motivates the detector design~\cite{hu2024clinicalner}, but our implementation uses a lightweight classifier so that it runs on a CPU (Section~\ref{sec:setup}).
+
+\textit{Fragmentation.} The prompt is partitioned into fragments of target length $L_{\mathrm{frag}}$ by greedy contraction of
+\begin{equation}
+J = \sum_{f} \big(|f| - L_{\mathrm{frag}}\big)^2 + \lambda_{\mathrm{co}} \!\!\sum_{(t,t'):\, \sigma_t \sigma_{t'} > \tau_\sigma} \!\!\mathbb{1}[t, t' \text{ in the same fragment}],
+\label{eq:frag}
+\end{equation}
+which favours fragments of similar length and separates co-occurring sensitive tokens. Repeated mentions of an entity share one surrogate within a fragment, and surrogates are redrawn across fragments. The intent is to stop an adversary pooling evidence across mentions. Our implementation partitions the token sequence into contiguous spans, the projective case of a dependency-subtree partition, and counts a pair as co-sensitive when both tokens have $\sigma_t > \sqrt{\tau_\sigma}$.
+
+\textit{Cells and DP substitution.} Offline, the token vocabulary is grouped by shape class (numeral, alphanumeric, capitalised, lower case, non-Latin, punctuation), and each class is clustered by $k$-means~\cite{lloyd1982kmeans} into cells of $K_c = 64$ tokens with capacity-constrained reassignment. A flagged token $x_t$ in cell $\mathcal{C}(x_t)$ is replaced by $c \in \mathcal{C}(x_t)$ drawn with the exponential mechanism~\cite{mcsherry2007expmech},
+\begin{equation}
+\Pr[c \mid x_t] \propto \exp\!\Big(\frac{\eps_t\, u(x_t, c)}{2\Delta_u}\Big), \qquad u(x_t, c) = -\lVert \mathbf{e}_{x_t} - \mathbf{e}_c \rVert_2,
+\label{eq:expmech}
+\end{equation}
+where $\Delta_u = \max_{c, c' \in \mathcal{C}(x_t)} \lVert \mathbf{e}_c - \mathbf{e}_{c'} \rVert_2$ is the diameter of the cell in embedding space. This is the sensitivity of $u$ under the neighbouring relation below: replacing $x_t$ by another member $x'_t$ of the same cell changes $u(\cdot, c)$ by at most $\lVert \mathbf{e}_{x_t} - \mathbf{e}_{x'_t} \rVert_2 \le \Delta_u$ for every candidate $c$, by the triangle inequality. The candidate set is the same for $x_t$ and $x'_t$ because both lie in the same cell, and the cells are fixed offline and do not depend on the prompt. The per-prompt budget $\eps$ is split across flagged tokens by a sensitivity-weighted schedule,
+\begin{equation}
+\eps_t = \eps \cdot \mathrm{softmax}_{t:\, m_t = 1}\!\big(-\sigma_t / T_{\mathrm{sch}}\big),
+\label{eq:budget}
+\end{equation}
+so that more sensitive tokens receive less budget and hence stronger perturbation, and $\sum_t \eps_t = \eps$.
+
+\begin{definition}[Neighbouring prompts]\label{def:adj}
+Two prompts are neighbours if they have the same mask and schedule and differ only in the values of flagged tokens, with each differing value lying in the same cell as its counterpart.
+\end{definition}
+
+\noindent For example, ``Patient Arlen Voss, born 12 March 1961'' and ``Patient Arlen Moss, born 12 March 1961'' are neighbours if the detector flags the same positions with the same scores in both and \emph{Voss} and \emph{Moss} lie in the same cell. A prompt in which the surname is replaced by a token from another cell, or in which the detector flags a different set of positions, is not a neighbour, and the guarantee says nothing about distinguishing it from the original.
+
+\begin{proposition}\label{prop:dp}
+Under Definition~\ref{def:adj}, substitution with Eq.~\ref{eq:expmech} at each flagged position is $\eps_t$-DP, and by basic sequential composition the substituted prompt is $\eps$-DP with $\delta = 0$.
+\end{proposition}
+
+\noindent The per-position statement is the standard exponential-mechanism guarantee~\cite{dwork2014algorithmic} with the sensitivity $\Delta_u$ given above. Composition is valid under three conditions that hold by construction: the draws at different positions use independent randomness, the budgets $\eps_t$ are fixed by the mask and schedule before any draw and do not depend on earlier draws, and a value that is repeated within a fragment is drawn once and reused, which is post-processing. Under these conditions basic sequential composition gives $\sum_t \eps_t = \eps$~\cite{kairouz2017composition}. Pure $\eps$-DP also implies a mutual-information bound of a specific form~\cite{cuff2016diffmi}: for any distribution over prompts, the conditional mutual information between one flagged value and the substituted prompt, given all other values, is at most $\eps$ nats ($1.5$ nats, about 2.2 bits, at our default budget). The bound holds only under Definition~\ref{def:adj}, so it is also conditional on the mask, the schedule, and the cells; it says nothing about what these disclose, and it does not bound the information shared by correlated values taken together. The implementation's unit tests verify the per-cell guarantee numerically.
+
+\textit{Scope of the guarantee.} Proposition~\ref{prop:dp} is a \emph{conditional} guarantee on the substitution step. It is not a statement of end-to-end prompt privacy, and we do not describe the pipeline as $\eps$-DP. It protects the identity of each flagged value among the members of its cell. Formally, let $g(x) = (m, \eps_{1:n}, \mathcal{C}(x_t)_{t:\, m_t = 1}, x_{t:\, m_t = 0})$ collect the mask, the schedule, the cells of the flagged values, and the unflagged tokens. Proposition~\ref{prop:dp} bounds the ratio of output probabilities only for pairs of prompts with $g(x) = g(x')$. Everything in $g(x)$ is released by the pipeline without noise, so whether a token is flagged, its sensitivity score, its cell, and every token the detector misses lie outside the guarantee.
+
+Four things remain unprotected. Any attacker who sees the sanitised prompt, or anything computed from it, can observe them:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+\item \emph{The mask.} The positions of flagged tokens are not hidden.
+\item \emph{The cell.} A surrogate lies in the same cell as the original, so the cell is disclosed with certainty.
+\item \emph{The schedule.} The budgets $\eps_t$ are computed from the detector's scores, so they are data-dependent, and the definition conditions on them. We measured what it discloses on all 22{,}323 flagged tokens of the English test split. From the surrogates alone it discloses almost nothing: the total variation distance between the mechanism's output distribution at the scheduled budget and at the uniform budget $\eps / n_{\mathrm{sens}}$ has a median of 0.0003 and a maximum of 0.0054, which bounds the advantage of any test that tries to tell the two apart from one surrogate.
+
+The budgets themselves disclose much more. An attacker told $\eps_t$, as ours is, predicts a flagged token's identifier type, counting a false positive as a class of its own, with 37.6\% accuracy from its relative budget alone, against 15.8\% for the most frequent type, and the relative budget carries 1.36 of the 3.61 bits of type entropy. This extra knowledge does not raise reconstruction, which is the same under a uniform schedule, $\eps_t = \eps / n_{\mathrm{sens}}$ (Section~\ref{sec:res-ablation}). The uniform schedule removes the disclosure at no cost, and it also restores a clean neighbouring relation, since the budgets then depend on the number of flagged tokens only. We evaluate the weighted schedule because it is part of the design as specified, and we recommend the uniform schedule in its place.
+\item \emph{Unflagged tokens.} A sensitive token that the detector misses passes unchanged.
+\end{enumerate}
+Our attacker is given the mask, the cells, and the schedule (Section~\ref{sec:attacks}), so the measured leakage includes everything these disclose.
+
+A stronger, unconditional guarantee would need the mechanism to cover the detector and the cell assignment as well. One option is to perturb every token, as InferDPT-style methods do, which removes the dependence on a mask at the utility cost shown in Section~\ref{sec:res-eps}. Another is to randomise the mask itself. We do not pursue either here.
+
+\textit{Consequences for leakage.} Two consequences of the conditional form matter for what follows. First, a token the detector misses is not protected at all. Second, the guarantee hides a value only among the members of its cell. If a cell contains few plausible values of a given identifier type, the surrogate's cell identifies the value even though the mechanism satisfies DP within the cell. Section~\ref{sec:res-types} shows that this \emph{cell disclosure} dominates leakage in practice.
+
+\textit{Size of the budget.} As a worked example, a prompt with seven flagged tokens, the median in our corpus, receives about $1.5/7 \approx 0.21$ per token under a per-prompt budget of 1.5. For two neighbouring values in a 64-token cell, the probability of any given surrogate then differs by a factor of at most $e^{0.21} \approx 1.24$. With the normalised utility of Eq.~\ref{eq:expmech}, the ratio between the most and least likely surrogate of a single value is at most $\exp(\eps_t/2) \approx 1.11$. An attacker who sees one surrogate can therefore shift its odds between two candidates in the cell by at most 24\%, but it learns the cell exactly.
+
+If the cell holds 64 surnames the value remains well hidden; if it holds one medication name among 63 unrelated capitalised words, the value is identified. When a per-prompt budget is split over several tokens the mechanism approaches uniform sampling within the cell, and the cell, not $\eps$, determines the protection. We state this as a finding rather than a caveat: at realistic per-token budgets, within-cell DP is, for an attacker, indistinguishable from uniform resampling within the cell (Section~\ref{sec:res-main} shows the same leakage as a uniform-resampling baseline). Proposition~\ref{prop:dp} remains correct, but it certifies a mechanism that adds nothing measurable over uniform resampling; what it does not cover, the mask and the cell, is what decides leakage.
+
+\textit{Repeated prompts.} The guarantee holds per prompt. If the same prompt is submitted $T$ times with fresh randomness, the budgets compose to $T\eps$ for the session, so a deployment must either bound the number of resubmissions per user or reuse the surrogates of recurring values across turns~\cite{zheng2026dp3}. The pipeline implements neither: it keeps no session-level privacy account, so the per-prompt guarantee is the only formal statement it makes, and an attacker who can resubmit is limited only by the cost of querying. Section~\ref{sec:res-adapt} measures the effect of resubmission.
+
+\subsection{Secure-Execution and Runtime Layers}\label{sec:secure}
+
+The remaining two layers protect the computation, not the text. They act after substitution, so they see only the sanitised prompt, and they do not change the model's input or output.
+
+
+\textit{Attestation and encryption.} The trusted application returns a quote containing the SHA-256 measurement of its binary, its ephemeral X25519 public key, and a verifier nonce, signed with ECDSA P-256 under a device key pinned by the client. The client verifies the quote and derives a per-session AES-256-GCM key $k_t$ with ECDH and HKDF-SHA256. Embeddings are encrypted with a fresh IV and associated data binding the session and prompt counter, and the sanitiser zeroises its plaintext buffers after encryption. For prompts longer than 512 tokens, KV pages that do not fit the 64\,MiB secure heap are evicted under a page key derived from $k_t$, with associated data binding the page index and a monotonic eviction counter, so that modified, replayed, or rolled-back pages fail authentication. The ciphertext of evicted pages and the pattern in which they are evicted and reloaded remain visible to the normal world (Table~\ref{tab:buffers}); the pattern can reveal prompt length and attention locality, and we list it as residual exposure that no attack in this study measures.
+
+\textit{Model size and the secure world.} A TrustZone secure heap of tens of megabytes cannot hold a multi-billion-parameter model, so the design must say what runs where. Model weights are public in our setting, so they need integrity, not confidentiality: they stay in normal-world memory, are checked against a measured hash, and are streamed into the secure world layer by layer, while the activations, which depend on the prompt, never leave it. The secret state is then the activations and the KV cache. Table~\ref{tab:kvbudget} gives the KV budget of the four models of Section~\ref{sec:res-real}, computed from their configurations.
+
+With grouped-query attention, the cache of the Qwen2.5 models at 512 tokens needs 6 to 28\,MiB and fits the 64\,MiB heap; Mistral-7B needs 64\,MiB at 512 tokens, which fills the heap and leaves nothing for activations, so it would need eviction from about 256 tokens or a larger secure pool. Streaming weights makes decoding in the secure world slow on a CPU. TZ-LLM~\cite{wang2026tzllm} shows the practical alternative: it scales secure memory on demand, switches the NPU between the two worlds, and reports up to 8.5 times the time to first token of an unprotected baseline that keeps the model in memory, mainly from restoring parameters into secure memory. From this arithmetic, which we have not tested on hardware, models of up to about 1.5 billion parameters are the plausible target for a fully secure-world deployment on current edge boards, and 7B-class models only with weight streaming or a TZ-LLM-style secure memory pool.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{\small KV-cache and weight memory of the evaluated models (FP16 KV, from each model's configuration).}
+\label{tab:kvbudget}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{KV cache} & \multicolumn{2}{c}{Weights} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-8}
+Model & Layers & Heads $\times$ dim & Per token & At 512 & Tokens/64\,MiB & FP16 & 4-bit \\
+\midrule
+Qwen2.5-0.5B & 24 & $2 \times 64$ & 12\,KiB & 6\,MiB & 5{,}461 & 0.92\,GiB & 0.23\,GiB \\
+Qwen2.5-1.5B & 28 & $2 \times 128$ & 28\,KiB & 14\,MiB & 2{,}340 & 2.88\,GiB & 0.72\,GiB \\
+Qwen2.5-7B & 28 & $4 \times 128$ & 56\,KiB & 28\,MiB & 1{,}170 & 14.19\,GiB & 3.55\,GiB \\
+Mistral-7B-v0.3 & 32 & $8 \times 128$ & 128\,KiB & 64\,MiB & 512 & 13.50\,GiB & 3.38\,GiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{An emulated secure world.} To check that this path runs inside a real TEE, we wrote a trusted application for OP-TEE 4.4.0~\cite{optee} and ran it on an emulated Arm board (QEMU 8.2.2, two Cortex-A57 cores, Trusted Firmware-A v2.12.0, Linux 6.6). The secure-world software is what a device would run; only the hardware is emulated, so its timings are relative. The application receives an AES-256-GCM-encrypted KV cache, checks its tag and decrypts it in secure memory, runs attention steps over it on encrypted queries, and returns each result encrypted under a fresh nonce. Every output matched the same computation in the normal world to within $2.2 \times 10^{-7}$.
+
+The emulator's default configuration reserves 15\,MiB of secure memory for OP-TEE, of which the application allocated up to 11.9\,MiB; caches of up to 3.5\,MiB loaded, and a 4\,MiB cache failed for lack of memory, because decryption also holds the ciphertext. That is about 300 tokens of Qwen2.5-0.5B's cache (Table~\ref{tab:kvbudget}), so the 64\,MiB secure heap assumed above must be configured explicitly and is four times this platform's default. Each call into the secure world added 5 to 10\,ms in emulation, roughly independent of the cache size, while the attention itself grew with it. The prototype does not perform attestation or key exchange; its key is installed directly. The code and logs are in the package.
+
+\textit{Constant-time slot and output monitor.} Each decoding step is padded to a slot $\Delta_t$ calibrated as the 99th percentile of natural per-token latency measured on the host, which hides the latency differences that timing attacks exploit~\cite{ge2018timing} for all tokens that finish within the slot. A monitor computes $D_{\mathrm{KL}}(p_t \,\|\, p^{\mathrm{ref}}_t)$ between the output distribution at each step and a reference from benign prompts, and a windowed CUSUM test~\cite{page1954cusum} aborts generation when the cumulative excess crosses a threshold.
+
+% =====================================================================
+\section{Evaluation Methodology}\label{sec:method}
+
+The evaluation measures the mechanisms of Section~\ref{sec:design} under explicit assumptions about what each adversary observes. This section separates what is measured from what is modelled.
+
+\subsection{Corpus, Detector, and Setup}\label{sec:setup}
+
+\textit{Corpus.} We generate a 12{,}000-prompt corpus, PromptBench-Leak, from templates in clinical, finance, human-resources, customer-support, and general domains, with seeded synthetic identifiers and token-level gold labels. No real identifiers are used. Names are random syllable compositions, card numbers use a reserved test prefix with a valid Luhn digit, and telephone numbers use a range reserved for fiction. Seventy per cent of prompts are English (8{,}400) and the rest Spanish, German, Chinese, and Arabic; lengths range from 32 to 4{,}096 tokens, with about 23\% above 512. A clinical-dense subset with many identifiers per prompt stands in for i2b2~\cite{stubbs2015i2b2}, which requires a data-use agreement that we did not obtain. No real clinical text is used anywhere in this study, so the clinical setting that motivates it is represented only by synthetic notes. Prompts are split about 60/10/30 into training, development, and test sets, giving 2{,}461 English test prompts. English test prompts have a median of 7 flagged tokens (95th percentile 34), which gives a median per-token budget of 0.214 at $\eps = 1.5$; in the clinical-dense subset of 275 prompts the median is 33 flagged tokens and 0.045 per token.
+
+A synthetic corpus buys exact token-level gold labels, free release, and no exposure of real personal data, and it costs representativeness. Template-generated text is cleaner than real clinical or financial text: it has no abbreviations, misspellings, or incomplete records, names are unambiguous, and each identifier type has a fixed surface form. Detector figures measured on it are therefore upper bounds on what the same detector would achieve on real notes, and they say nothing about a stronger detector. The vocabularies of some types are also small (12 medications, 12 conditions, 16 towns), which bears directly on cell disclosure and is discussed with the results. We use the corpus to study mechanisms, that is, what happens to a token that is or is not flagged and to a value that does or does not share a cell with similar values, and not to estimate detection performance in practice.
+
+\textit{Detector and cells.} The detector is a logistic-regression token classifier on hashed contextual features, combined with regular expressions as in Eq.~\ref{eq:sigma}. It is trained on 1{,}782 English prompts from an independently seeded corpus, restricted to one template per domain, so that most test templates are unseen in training. Its English test recall is 87.5\% at 99.1\% precision, measured on 400 test prompts per language; on all 2{,}461 English test prompts recall is 87.1\%, precision 99.1\%, and F1 92.7\%. Recall by identifier type is reported in Table~\ref{tab:types}; precision cannot be attributed to a type, because the detector outputs a binary flag and a false positive has no gold type.
+
+As a check on robustness to spelling variation, we replaced one interior character of every alphabetic identifier token of four or more letters (13{,}351 tokens); recall on these tokens moved from 86.0\% to 85.0\%. The detector relies on context and token shape more than on the spelling of the value, so single-character errors barely affect it, but this says nothing about abbreviations, ambiguous names, or unstructured notes, which template text does not contain. Cells are built from deterministic character $n$-gram embeddings ($d = 64$), so that numerals lie near numerals and names near names. The same code builds cells from a real model's input embeddings when one is supplied.
+
+\textit{Runs.} Every experiment uses the hyperparameters in Table~\ref{tab:params} and the five seeds 42, 137, 271, 314, and 1729, with 600 English test prompts sampled per seed. We report means with 95\% confidence intervals over seeds, computed with the $t$ distribution (four degrees of freedom for five seeds); comparisons on the same prompts use a paired bootstrap over prompts. The full run takes 19 to 27 minutes on a two-core host CPU. The robustness experiments of Sections~\ref{sec:res-strength} and~\ref{sec:res-ablation} use the same seeds and sample sizes and take about eight minutes. The scripts fix the BLAS kernel used for the $k$-means step that builds the cells, because without it a few table entries change in the last digit between CPU types.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\small Pipeline hyperparameters and simulated channel parameters.}
+\label{tab:params}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\multicolumn{2}{c}{Pipeline} & \multicolumn{2}{c}{Simulated channels} \\
+\cmidrule(r){1-2}\cmidrule(l){3-4}
+Parameter & Value & Parameter & Value \\
+\midrule
+Per-prompt budget $\eps$ & 1.5 & Output echo rate (A-Sfx) & 0.80 \\
+Cell size $K_c$ & 64 & LM inversion rate (A-Inv) & 0.85 \\
+Schedule temperature $T_{\mathrm{sch}}$ & 0.7 & KV inversion rate (A-KV) & 0.95 \\
+Sensitivity threshold $\tau_\sigma$ & 0.35 & Embedding-probe noise (A-Act) & 0.35 \\
+Weights $\alpha$, $\beta$ & 0.7, 0.3 & TEE-only copy-window catch & 0.20 \\
+Fragment length $L_{\mathrm{frag}}$ & 24 & Simulated decode latency (A-Tim) & $6.0 \pm 1.0$ ms \\
+Co-sensitivity penalty $\lambda_{\mathrm{co}}$ & 0.5 & Cache-hit speed-up (A-Tim) & 1.5 ms \\
+KL threshold $\tau_0$, EMA rate & 0.12, 0.05 & Timing probes, candidates & 4, 64 \\
+Monitor window $W$ & 16 & Slot overrun fraction $\rho$ & 0.01 \\
+Slot percentile & 99 & A-Adapt queries (Fig.~\ref{fig:recon}) & 16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Attacker and Attacks}\label{sec:attacks}
+
+\textit{Attacker knowledge.} We assume a strong attacker and apply the same assumptions to every defence. The attacker knows where the sensitive slots are and their types, can link repeated mentions of the same entity, and knows the mask, the schedule, and the cells. It holds a prior over values of each type estimated from an independently seeded corpus, so it knows the distribution of identifiers but not their values. For DP-perturbed tokens it computes the posterior with the exact mechanism probabilities of Eq.~\ref{eq:expmech} and outputs the maximum a posteriori value. It emits one guess per gold sensitive token, and token-reconstruction F1 (TRF1) is the F1 between the multiset of guesses and the multiset of gold sensitive tokens.
+
+\textit{Attacks.} Table~\ref{tab:attacks} lists the six attacks. The privacy mechanisms act on the real prompt tokens, but what each attack can observe is simulated with the parameters in Table~\ref{tab:params}, which were fixed before any experiment and not tuned. For example, A-KV reads whatever the TEE model leaves in normal-world memory, and A-Tim probes candidate values against a latency model with and without the constant-time slot. The simulated attack needs a per-token decoding time, which we fix in advance at $6.0 \pm 1.0$\,ms; A-Tim depends only on how this time varies with the input, not on its size. The 21.7\,ms slot of Section~\ref{sec:res-latency} is a different quantity: the 99th percentile of per-token latency measured for the proxy decoder on the host, which sets the padding cost. The simulated value enters the leakage results and the measured value enters the latency results, and neither is used in place of the other.
+
+\textit{Choice of channel parameters.} The channel parameters are assumptions, not calibrations against a device, and they were chosen to favour the attacker. The inversion rate of 0.85 is above the token-level F1 of 78 that language-model inversion reaches on a 7-billion-parameter model~\cite{morris2024lminversion}, and embedding inversion recovers most short inputs exactly~\cite{morris2023embeddings}, which motivates a low probe noise. The KV rate of 0.95 treats a readable cache as almost fully invertible~\cite{luo2026shadowcache}, and the echo rate of 0.80 assumes that the output repeats most prompt entities. These values set the absolute level of TRF1 and nothing else in the pipeline is tuned to them. Because conclusions drawn from one parameter setting may be an artefact of that setting, Section~\ref{sec:res-strength} repeats the main comparison under a uniformly weaker and a uniformly stronger attacker and checks whether the ordering of the defences changes.
+
+\textit{Combining observations.} The six attacks are evaluated as separate capabilities, and the six-attack mean is a summary across them, not the success of one attacker. An adversary holding several capabilities would pool their observations into one posterior. A-Inv and A-Adapt already do this within the output channel. Pooling across channels cannot reduce leakage, so for a combined adversary the largest per-attack value in a row of Fig.~\ref{fig:recon} is a lower bound on its success, and we read the results by channel for this reason.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\small Attacks (top) and baselines (bottom) as implemented in this harness.}
+\label{tab:attacks}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+ID & Attack and observation & Reproduction \\
+\midrule
+A-Sfx & Suffix extraction~\cite{carlini2021extracting}; output tokens at face value & simulated echo channel \\
+A-Inv & LM inversion~\cite{morris2024lminversion}; outputs plus Bayesian inversion of the mechanism & simulated channel \\
+A-KV & KV-cache scrape~\cite{luo2026shadowcache}; normal-world KV memory & simulated memory view \\
+A-Act & Embedding probe~\cite{morris2023embeddings}; embedding and activation buffers & simulated, with noise \\
+A-Tim & Timing probe~\cite{song2025earlybird}; per-probe decode latency & simulated latency model \\
+A-Adapt & Adaptive multi-query; $T$ resubmissions, posterior accumulation & simulated black box \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Baseline & Input perturbed & Memory isolated & Output perturbed & Guarantee in this harness \\
+\midrule
+TEE-only & none & KV, activations & none & none on the prompt \\
+Output-noise & none & none & Gaussian noise on logits & $(\eps, \delta)$ Gaussian calibration, output only \\
+InferDPT-style & every token, $\eps$ each & none & none & $\eps$-DP per token within its cell, no mask \\
+PrivacyAsst-style & flagged tokens, uniform within cell & none & none & no leakage within the cell, given mask and cells \\
+Penetralium-style & none & activations & randomised response, $\eps = 3$ & $3$-DP per output token within its cell \\
+Our pipeline & flagged tokens, $\eps$ split & KV, activations & monitor only & $\eps$-DP per prompt, given mask, schedule, and cells \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Baselines.} \emph{TEE-only} isolates inference without input protection. \emph{Output-noise} adds Gaussian noise, calibrated as in the Gaussian mechanism, to the output logits; it is not DP training~\cite{abadi2016dpsgd}, and we name it by what it does. \emph{InferDPT-style} perturbs every token with the exponential mechanism and no detector, applying the full $\eps$ to each token~\cite{tong2025inferdpt}. \emph{PrivacyAsst-style} replaces each detected token by a uniform draw from its cell~\cite{zhang2024privacyasst}. \emph{Penetralium-style} isolates activations and applies randomised response to outputs~\cite{yang2024penetralium}. These are simplified reimplementations of each method's core mechanism over the same cells and the same attacker. None is a reproduction of the original system, and the results should not be read as a ranking of the published systems. Two further configurations isolate the detector. The ablation \emph{without DP substitution} (Table~\ref{tab:ablation}) is the TEE with the detector running but no substitution, and \emph{redaction} replaces every flagged token by a fixed placeholder, with and without the TEE (Section~\ref{sec:res-ablation}); redaction is the detector-only baseline.
+
+The budgets are not equivalent across methods: the pipeline splits $\eps$ across the flagged tokens of a prompt, whereas InferDPT-style spends $\eps$ on every token, so comparisons at equal $\eps$ favour InferDPT-style on utility and the pipeline on the formal guarantee. The two also differ in the neighbouring relation, since InferDPT-style needs no mask. Section~\ref{sec:res-eps} therefore also reports InferDPT-style at the pipeline's per-token budget. We evaluate the pipeline with a modelled native TEE, with emulated isolation (no protection of memory), and with emulated isolation under thermal throttling ($\rho = 0.073$). The lower part of Table~\ref{tab:attacks} sets out what each configuration protects and what guarantee it carries in this harness. All are run against the same attacker, which knows each mechanism and its parameters.
+
+\textit{Utility and latency.} Utility in the harness is measured on three synthetic proxy tasks without personal data: fact lookup (accuracy), two-number arithmetic (exact match), and token-overlap summarisation (ROUGE-L). They are not benchmarks; they show which kinds of task a sanitiser leaves intact and which it breaks, and real-model utility is measured in Section~\ref{sec:res-real}. Latency is wall-clock time on the host CPU with a lightweight NumPy transformer decoder with a KV cache, measured after warm-up for 128 input and 64 output tokens. Encryption cost is measured at the 4{,}096-dimensional embedding width of an 8-billion-parameter model, with hardware AES (AES-NI) and with hardware AES disabled in OpenSSL, the latter standing for devices without AES instructions.
+
+% =====================================================================
+\section{Results}\label{sec:results}
+
+This section reports leakage, the sources of leakage, the effect of each stage, adaptive querying, utility, latency, and multilingual behaviour in the harness, and then validates the main channel assumptions on four real models.
+
+\subsection{Leakage by Attack and Defence}\label{sec:res-main}
+
+Table~\ref{tab:channels} gives the main result by channel, which is how it should be read: the output channel (A-Sfx, A-Inv, A-Adapt), the memory channel (A-KV, A-Act), and timing (A-Tim). No defence is best on every channel. The pipeline with the TEE model is lowest on memory, because isolation removes it, and InferDPT-style and output noise are lowest on the output channel, because they perturb every token or every output. Fig.~\ref{fig:recon} reports TRF1 for every attack and defence at $\eps = 1.5$, with 600 English prompts per seed and simulated observation channels; 95\% confidence half-widths over the five seeds are at most 1.6 points for every cell and at most 0.9 points for every mean (Unprotected $\pm 0.3$, TEE-only $\pm 0.4$, Output-noise $\pm 0.5$, InferDPT-style $\pm 0.7$, PrivacyAsst-style $\pm 0.9$, Penetralium-style $\pm 0.5$, the pipeline $\pm 0.6$). In the table, \emph{emulated} denotes no memory isolation and \emph{throttled} denotes emulated isolation with 7.3\% slot overruns. Without protection the mean is 84.0\%.
+
+The pipeline with a modelled native TEE reaches $18.9 \pm 0.6\%$, the lowest of the nine configurations. This figure assumes that isolation holds and that the detector finds 87\% of sensitive tokens, as it does on the synthetic corpus; at the recall measured on real text it rises to 30.5\% (Section~\ref{sec:res-types}). It is followed by InferDPT-style at 26.1\% and PrivacyAsst-style at 34.1\%. Without isolation, the pipeline rises to 33.6\%, because the KV cache and activations become readable (46.8\% and 48.1\%). Throttling, which pushes 7.3\% of tokens beyond the slot, changes A-Tim only from 1.6\% to 2.0\%, because A-Tim can use only the probes whose decoding step overran the slot and averages those. Three entries need a word of explanation. Under the native TEE model A-KV and A-Act are 3.2\% for every input defence: the attacker observes nothing and guesses the most frequent value of each type from its prior, so 3.2\% is the prior-only floor, and it follows from the stipulation that isolation holds, not from a measurement. TEE-only reaches 23.0\% on A-Act because it isolates the KV cache but copies the plaintext embeddings into the TEE without encrypting them, and the attacker catches that copy with the probability set in Table~\ref{tab:params}; embedding encryption removes this channel.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{\small Leakage by channel, TRF1 (\%), five seeds of 600 prompts; lower is better. Output: A-Sfx, A-Inv, A-Adapt; memory: A-KV, A-Act.}
+\label{tab:channels}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Defence & Output & Memory & Timing (A-Tim) & Six-attack mean \\
+\midrule
+Our pipeline, native TEE model & 35.0 & 3.2 & 1.8 & 18.9 \\
+InferDPT-style & 26.2 & 37.9 & 2.2 & 26.1 \\
+Our pipeline, emulated (no isolation) & 35.0 & 47.5 & 1.6 & 33.6 \\
+Our pipeline, emulated, throttled & 35.0 & 47.5 & 2.0 & 33.7 \\
+PrivacyAsst-style & 35.0 & 47.4 & 4.9 & 34.1 \\
+Output-noise & 26.0 & 98.4 & 29.2 & 50.6 \\
+Penetralium-style & 52.8 & 59.8 & 29.0 & 51.2 \\
+TEE-only & 92.3 & 13.1 & 29.5 & 55.4 \\
+Unprotected & 92.6 & 98.5 & 29.2 & 84.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig3_leakage_heatmap.png}
+\caption{\small TRF1 (\%) per attack and defence, five seeds of 600 prompts ($T = 16$ for A-Adapt); lower is better.}
+\label{fig:recon}
+\end{figure}
+
+The six-attack mean is a summary and not a complete measure of privacy. It weights the attacks equally, which no real adversary does, and a defence with a low mean can still leak heavily through one channel, so the per-attack columns and the per-type results of Section~\ref{sec:res-types} carry the findings. The mean hides a split between channels. A paired bootstrap~\cite{efron1979bootstrap} of the TRF1 difference (10{,}000 resamples of prompts within each seed, Holm correction across the six attacks) quantifies the split. Against InferDPT-style, the pipeline leaks less on A-KV by 34.1 points (95\% CI 33.5 to 34.8) and on A-Act by 35.3 points (34.6 to 35.9), and marginally less on A-Tim (0.4 points, 0.1 to 0.7, adjusted $p = 0.016$). It leaks more on the output-side attacks: by 10.5 points on A-Sfx (9.9 to 11.1), 8.7 on A-Inv (8.2 to 9.3), and 7.4 on A-Adapt (6.8 to 8.0), all with adjusted $p < 0.001$. InferDPT-style perturbs every token, whereas the pipeline perturbs only the tokens its detector flags.
+
+On these three attacks the pipeline is statistically indistinguishable from PrivacyAsst-style, which samples uniformly within the cell: the differences are 0.3, $-0.2$, and $0.0$ points, every 95\% interval includes zero, and the Holm-adjusted $p$ is 0.25 or more. The advantage of the pipeline over the other input defences therefore comes from TEE isolation of memory, which removes the KV and activation channels, and not from its DP layer. Three statements should be kept apart. Replacing the detected tokens matters most: without it the mean rises by 28.8 points (Table~\ref{tab:ablation}). Isolation comes second, at 14.7 points, and it accounts for nearly all of the gap to PrivacyAsst-style substitution (34.1\%, against 33.6\% for the pipeline without isolation). The DP mechanism itself adds nothing measurable over uniform resampling, and the slot adds 0.5 points, because substitution already removes most timing leakage (InferDPT-style reaches 2.2\% on A-Tim without a slot). Isolation matters on its channels for a structural reason. The memory channels expose the sanitised prompt almost exactly (the KV cache and the embeddings are near-lossless functions of the tokens), so closing them removes two of the six attacks outright, whereas substitution only replaces a near-certain observation of the value by an observation of its cell. The result measures how much leakage depends on isolation holding (Section~\ref{sec:limits}).
+
+\subsection{Sensitivity to Attacker Strength}\label{sec:res-strength}
+
+The channel parameters of Table~\ref{tab:params} are assumptions, so we repeat the comparison of Fig.~\ref{fig:recon} with every channel made weaker and with every channel made stronger. Both settings were fixed once, before they were run. The weaker attacker uses an echo rate of 0.60, an inversion rate of 0.65, a KV inversion rate of 0.75, a probe noise of 0.70, a copy-window catch rate of 0.10, and a cache-hit speed-up of 0.75\,ms. The stronger attacker uses 0.95, 0.97, 1.00, 0.15, 0.40, and 3.0\,ms. Fig.~\ref{fig:strength} gives the six-attack mean, with 95\% confidence half-widths of at most 1.0 point. Absolute leakage moves with the attacker, by almost 15 points for the unprotected system, but the ordering of the defences is stable: the Spearman rank correlation with the default ordering is 0.97 for the weaker attacker and 1.00 for the stronger one. The only changes in rank are between Output-noise and Penetralium-style, which swap sixth and seventh place under the weaker attacker, and between the two emulated configurations of the pipeline, which are tied to within 0.1 points at every level.
+
+The pipeline with the native TEE model is lowest at every level and moves least, from 17.4\% to 19.6\%, because its residual leakage comes from detector misses and cell disclosure, which do not depend on how much of each channel the attacker captures. The channel split is also stable. On A-Inv, the pipeline leaks more than InferDPT-style at every level (37.1\% against 30.4\%, 43.8\% against 35.1\%, and 47.2\% against 37.9\%), and on A-KV it leaks 3.2\% at every level against 32.8\% to 38.6\%. Moving every channel in the same direction, however, nearly guarantees a stable ordering, because the comparison between defences depends on the balance between the output and the memory channels. We therefore also drew 1{,}000 settings of the six channel parameters independently by Latin-hypercube sampling, each over a range at least as wide as the weak-to-strong interval, with the echo rate widened down to 0.35 because the 0.5B model echoed only 38.5\% of sensitive tokens (Section~\ref{sec:res-real}), and evaluated all nine configurations of Fig.~\ref{fig:recon} on 60 new prompts per setting.
+
+The pipeline under the TEE model had the lowest six-attack mean in every draw, below InferDPT-style by 5.0 to 8.8 points (5th to 95th percentile), and in every draw it leaked more than InferDPT-style on the output attacks and less on the memory attacks. The ordering of the nine configurations kept a median Spearman correlation of 0.98 with the default ordering (5th percentile 0.92; at least 0.9 in 99.2\% of draws). Fig.~\ref{fig:lhs} shows which parameters matter. The pipeline's own leakage depends mainly on the inversion rate and then on the echo rate; its advantage over InferDPT-style grows with the KV inversion rate and shrinks with the echo and inversion rates, as the per-channel results predict. The linear fits explain only about a quarter of the variance, because each draw uses only 60 prompts. The findings of Section~\ref{sec:res-main} are therefore not an artefact of one parameter setting.
+
+
+\textit{The attacker's prior.} The attacker's prior over values comes from an independently seeded run of the same generator, which makes it close to the true value distribution. We therefore repeated the main comparison with two priors that do not use the generator's frequencies: a flat prior over the values that occur in the attacker's corpus, which knows the support but not the frequencies, and frequencies estimated from only 5\% of that corpus. Six-attack mean TRF1 of the pipeline falls from 18.9\% to 17.8\% and 16.8\%, InferDPT-style from 26.1\% to 25.3\% and 21.7\%, and redaction with the TEE stays between 8.4\% and 10.0\%, while the unprotected system stays at 83.5 to 84.0\%. A weaker prior lowers leakage slightly and changes no ranking, so the near-oracle prior makes the reported values an upper bound without driving the comparison.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/fig4_attacker_strength.png}
+\caption{\small Six-attack mean TRF1 (\%) under three simulated attacker strengths (five seeds).}
+\label{fig:strength}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig5_channel_sensitivity.png}
+\caption{\small Channel-parameter sensitivity over 1{,}000 Latin-hypercube draws: standardised coefficients for (a) the pipeline's mean TRF1 and (b) its gap to InferDPT-style.}
+\label{fig:lhs}
+\end{figure}
+
+\subsection{Where Leakage Comes From}\label{sec:res-types}
+
+Table~\ref{tab:types} breaks the pipeline's leakage down by identifier type, ordered by A-Inv leakage. High-entropy identifiers are well protected. Health-service numbers, account numbers, card numbers, and telephone numbers are recovered at 5\% or less by A-Inv. Low-cardinality types are not. A-Inv recovers 90.7\% of medication tokens, 84.8\% of towns, 84.4\% of conditions, and 75 to 76\% of street names, dates of birth, and sort codes.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{\small Leakage of the pipeline by identifier type and its two causes (native TEE model, five seeds).}
+\label{tab:types}
+\begin{tabular}{@{}lrccccccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{TRF1 (\%)} & \multicolumn{3}{c}{Causes} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-9}
+Type & Tokens & A-Sfx & A-Inv & A-KV & A-Adapt & Recall (\%) & Distinct values & In cell \\
+\midrule
+Medication & 1{,}066 & 55.9 & 90.7 & 12.2 & 96.7 & 37.0 & 12 & 1 \\
+Town & 1{,}414 & 2.0 & 84.8 & 6.5 & 92.5 & 100.0 & 16 & 1 \\
+Condition & 1{,}518 & 56.9 & 84.4 & 10.3 & 93.4 & 35.9 & 12 & 1.5 \\
+Street & 4{,}362 & 4.4 & 75.6 & 10.4 & 82.0 & 98.3 & 233 & 2 \\
+Date of birth & 3{,}237 & 2.1 & 75.5 & 4.0 & 80.7 & 100.0 & 94 & 1 \\
+Sort code & 855 & 1.3 & 75.3 & 0.7 & 88.7 & 100.0 & 90 & 1 \\
+Postcode & 2{,}908 & 54.2 & 64.0 & 0.0 & 71.5 & 42.5 & 1775 & 19 \\
+Salary & 1{,}116 & 1.2 & 35.9 & 0.6 & 40.8 & 99.9 & 481 & 3 \\
+E-mail & 2{,}160 & 15.8 & 15.7 & 0.0 & 18.2 & 83.1 & 1869 & 16 \\
+Last name & 3{,}859 & 4.5 & 13.4 & 0.0 & 15.0 & 96.1 & 2552 & 12 \\
+First name & 4{,}133 & 1.3 & 7.1 & 0.0 & 8.1 & 100.0 & 2883 & 13 \\
+Telephone & 1{,}349 & 1.4 & 3.5 & 0.0 & 4.0 & 100.0 & 806 & 48 \\
+Card number & 855 & 0.8 & 3.0 & 0.0 & 2.8 & 100.0 & 2337 & 12 \\
+Password & 261 & 2.3 & 0.8 & 0.0 & 1.5 & 100.0 & 280 & 3 \\
+Account number & 599 & 1.5 & 0.2 & 0.0 & 0.2 & 100.0 & 1123 & 5 \\
+Health-service number & 668 & 1.4 & 0.0 & 0.0 & 0.3 & 100.0 & 1239 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two mechanisms explain this pattern, and the last three columns of Table~\ref{tab:types} quantify both. Recall is measured on all 2{,}461 English test prompts, and the last column gives, for each value in the attacker's prior corpus, the median number of values of the same type that share its cell. The first is \emph{detector misses}. A token the detector misses reaches the model unchanged, where A-Sfx can read it from the output. Recall is 96\% or higher for twelve of the sixteen types but only 35.9\% for conditions, 37.0\% for medications, and 42.5\% for postcodes, and these three types have the highest A-Sfx leakage (54 to 57\%). The second is \emph{cell disclosure}. The surrogate reveals its cell, and the attacker's prior is concentrated on the few values of each type that the cell contains. For medications, towns, sort codes, and dates of birth, the median number of same-type values sharing a cell is one, so the posterior collapses onto the true value even though the mechanism is $\eps_t$-DP within the cell.
+
+Names, card numbers, and telephone numbers share a cell with 12 to 48 values of the same type and are well protected. Postcodes share a cell with many other postcodes, and their leakage comes from detector misses instead. Neither mechanism depends on $\eps$. The practical consequence of a detector miss is total: the missed value is processed and echoed like any other word, and every later layer treats it as non-sensitive, so the recall of the weakest type bounds the protection of that type whatever the rest of the pipeline does. The types that are missed here (conditions, medications, postcodes) are those whose surface form looks like ordinary vocabulary or varies in format, and they are also the most sensitive in clinical text. The low-cardinality types are also small in our synthetic corpus (12 medications, 12 conditions, 16 towns), which makes cell disclosure more severe here than it would be with a full drug or place vocabulary; the effect itself applies whenever same-type values are sparse within a cell. These three types hold 13\% of sensitive tokens. Weighted by tokens, A-Inv is 86.2\% on them and 37.5\% on the other thirteen types, against 43.9\% over all sixteen, so the small vocabularies raise the overall inversion figure by about six points.
+
+\textit{A predictive form of cell disclosure.} The two mechanisms are enough to predict leakage without simulating the attack. For a flagged value the mechanism is nearly uniform within the cell, so by the DP guarantee and Bayes' rule an attacker who sees one surrogate identifies the value with probability at most $B = e^{\eps_t} \max_v \pi(v \mid \mathcal{C}, \text{type})$, where $\pi$ is its prior over the values of that type that share the cell. A missed value is read exactly. With inversion rate $q$, detector recall $r$ for the type, and the prior-only guessing rate $p_0$ when nothing is observed, the expected A-Inv leakage of a type is then
+\begin{equation}
+\mathrm{TRF1}_{\text{type}} \approx r\,[\,q\,\bar{B} + (1-q)\,p_0\,] + (1-r)\,[\,q + (1-q)\,p_0\,],
+\label{eq:cellpred}
+\end{equation}
+with $\bar{B}$ the mean bound over the type's flagged values. Computed from the detector's recall and the cell tables alone, Eq.~\ref{eq:cellpred} predicts the measured A-Inv leakage of the sixteen types with a Pearson correlation of 0.976 and a mean absolute error of 8.7 points. It overestimates high-entropy types, for which one observation rarely reaches the bound, and underestimates types whose mentions the attacker links into several samples, such as sort codes. Cell disclosure is therefore not only a diagnosis of this corpus: given recall and cell composition, Eq.~\ref{eq:cellpred} ranks the types by output-side leakage before any attack is run, although with an error of about nine points it is a guide and not a substitute for the attack.
+
+\textit{A perfect detector.} To separate the two causes, we reran the main experiment with a detector that flags exactly the gold sensitive tokens (5 seeds, 600 prompts each). The pipeline's six-attack mean falls from 18.9\% to 13.9\% $\pm$ 0.4. A-Sfx falls from 13.2\% to 1.5\%, so echo leakage is almost entirely detector misses, but A-Inv falls only from 43.8\% to 35.2\% and A-Adapt from 48.1\% to 38.3\%: with every sensitive token flagged, most inversion leakage remains, and that remainder is cell disclosure. Redaction with a perfect detector leaks only the prior-guessing floor of 3.2\% on every attack. Even a perfect detector therefore leaves DP substitution over shape cells well above redaction.
+
+A strong real detector gives the same picture. With the zero-shot GLiNER PII model~\cite{zaratiana2024gliner} as the detector (given ``person'' for names and a plain-English name for each other type), recall on the evaluated prompts is 96.1\% at 50.2\% precision, against 87.1\% at 99.1\% for the package detector. The pipeline's mean falls to 15.0\% and A-Sfx to 4.6\%, but A-Inv stays at 37.1\% and A-Adapt at 40.5\%, close to the perfect-detector values, while redaction falls to 5.4\%. A better detector removes the leakage that misses cause, and cell disclosure is what remains.
+
+\textit{At the recall measured on real text.} The leakage harness runs on synthetic prompts, where the package detector finds 87.1\% of sensitive tokens on the evaluated prompts, but on real court text it finds 58.0\% and off-the-shelf detectors about 80\% (Section~\ref{sec:res-real}). As a stress test of what this gap does to the results, we reran the main experiment with the package detector's true positives removed at random until its recall on the evaluated prompts was 79.7\% and 58.0\%, keeping its false positives (Table~\ref{tab:recall}). At 80\% recall the pipeline's mean rises from 18.9\% to 22.1\% and stays below InferDPT-style (26.1\%), which does not use a detector. At 58\% it rises to $30.5 \pm 0.7\%$, above InferDPT-style ($26.1 \pm 0.7\%$), as A-Sfx rises from 13.2\% to 40.3\% and A-Inv from 43.8\% to 63.6\%. Redaction degrades in the same way, from 10.0\% to 27.1\%. The memory-channel figures do not change, because isolation is assumed whatever the detector finds.
+
+Two caveats apply. The 58\% figure is recall over the words that TAB annotators marked for masking, which is not the label set of our identifier types, and misses are removed at random, whereas real misses concentrate in some types (43.1\% recall on person names in TAB). The test therefore indicates the direction and rough size of the effect and is not a measurement on real text. With that caveat, the ordering of Table~\ref{tab:channels} holds at the recall that Presidio or GLiNER reach on real text, but not at ours, where the output channel, not the memory channel, decides leakage.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{\small TRF1 (\%) with detector recall lowered at random to the values measured on real text (five seeds of 600 prompts; 95\% half-widths of the means at most 1.1).}
+\label{tab:recall}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Six-attack mean} & \multicolumn{3}{c}{A-Sfx / A-Inv} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Defence & 87.1\% & 79.7\% & 58.0\% & 87.1\% & 79.7\% & 58.0\% \\
+\midrule
+Our pipeline, native TEE & 18.9 & 22.1 & 30.5 & 13.2 / 43.8 & 19.4 / 50.0 & 40.3 / 63.6 \\
+Our pipeline, emulated & 33.6 & 39.2 & 52.5 & 13.3 / 43.6 & 19.6 / 49.8 & 40.1 / 63.5 \\
+Redaction, TEE and slot & 10.0 & 15.3 & 27.1 & 16.1 / 16.6 & 25.8 / 26.7 & 47.7 / 50.2 \\
+InferDPT-style (no detector) & 26.1 & 26.1 & 26.1 & 2.7 / 35.1 & 2.7 / 35.1 & 2.7 / 35.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Effect of the Privacy Budget}\label{sec:res-eps}
+
+Fig.~\ref{fig:eps} sweeps $\eps$ from 0.3 to 8 on 200 prompts per seed and three seeds. Mean TRF1 of the pipeline moves from 19.2\% to 19.4\% (panel a), and no single attack moves by more than 0.7 points (panel b); proxy utility moves from 67.1\% to 67.9\%. The baselines respond more, because their noise acts on every token. For InferDPT-style, TRF1 rises from 25.7\% to 44.5\% and utility from 2.0\% to 18.9\%; for Output-noise, TRF1 rises from 50.3\% to 58.7\% and utility from 2.4\% to 16.7\%. Because the pipeline splits its budget, a comparison at equal per-prompt $\eps$ gives InferDPT-style a larger per-token budget. Matching the per-token budget instead, InferDPT-style at 0.214 per token, the pipeline's median, reaches a mean TRF1 of $25.5 \pm 0.7\%$ with 2.0\% proxy utility, and at 0.044, the median of the clinical-dense subset, $25.4 \pm 0.7\%$ with 1.9\%, against $26.1 \pm 0.7\%$ and 2.5\% at 1.5.
+
+The matched comparison therefore changes nothing: InferDPT-style is also nearly flat in $\eps$ over this range, it remains better on the output channel and worse on the memory channels, and neither method is superior on every channel. Total expenditure cannot be matched meaningfully, because the two guarantees are stated under different neighbouring relations. The budget is not a useful control under this attacker, for two reasons. Leakage is set by detection and by cell construction, and the mechanism itself barely changes over this range. At the median per-token budget of 0.214 (Section~\ref{sec:setup}) the bound $\exp(\eps_t/2)$ is 1.11 and the measured median probability ratio within a cell is 1.10, so substitution is nearly uniform; even a per-token budget of 1.5 gives a median total-variation distance from uniform of only 0.03.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figs/fig6_epsilon_sweep.png}
+\caption{\small Leakage against $\eps$: (a) mean TRF1 of the three DP methods; (b) the pipeline, per attack. Bands: 95\% CIs, three seeds.}
+\label{fig:eps}
+\end{figure}
+
+
+\subsection{Contribution of Each Stage}\label{sec:res-ablation}
+
+Table~\ref{tab:ablation} removes one stage at a time. In the table, $\Delta$ is the change in mean TRF1 from the full pipeline, the next column names the attack whose TRF1 changes most, and the last column repeats the measurement for an attacker that cannot link mentions of the same entity. Substitution has the largest effect on the mean: without it TRF1 rises by 28.8 points, almost entirely through A-Sfx (+74.0). This is the effect of replacing the flagged tokens at all, not of the DP mechanism, since uniform resampling and redaction do as well or better (Sections~\ref{sec:res-main} and below). Removing memory isolation, which is the emulated configuration of Table~\ref{tab:channels}, raises the mean by 14.7 points through A-KV and A-Act. Removing embedding encryption raises A-Act by 9.0 points, and removing the constant-time slot raises A-Tim by 3.2 points. The sensitivity-weighted schedule makes no difference compared with a uniform split, in either leakage or utility. Removing fragmentation \emph{lowers} TRF1 by 1.4 points. Because surrogates are redrawn across fragments, an attacker that links mentions of the same entity receives several independent samples of the mechanism, and fragmentation gives it more evidence rather than less. When the attacker cannot link mentions, removing fragmentation changes TRF1 by only 0.1 points (17.7\% to 17.8\%).
+
+We therefore do not reproduce the intended benefit of fragmentation under either assumption. Fragmentation can help only against an attacker that sees one fragment in isolation, for example if fragments were processed in separate sessions, and that case does not arise here because all fragments of a prompt are decoded together. Against the attackers we model, drawing one surrogate per value for the whole prompt, which is what disabling fragmentation does, is the better reuse strategy: it gives a linking attacker a single sample and costs a non-linking attacker nothing. Fragmentation adds a stage, a hyperparameter pair, and a weaker result, and we recommend removing it from the design. It stays in the evaluated pipeline so that the negative result is reported against the design as specified. The per-attack increases when each stage is removed are nearly orthogonal (cosine similarity of $|\cos| \le 0.02$) for every pair except fragmentation and DP substitution, whose profiles are anticorrelated ($\cos = -0.72$).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{\small Leave-one-out ablation: mean TRF1 and proxy utility; the last column uses an attacker that cannot link mentions.}
+\label{tab:ablation}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Configuration & TRF1 (\%) & $\Delta$ & Largest change & Utility (\%) & Unlinked TRF1 (\%) \\
+\midrule
+Full pipeline & 18.9 & - & - & 67.1 & 17.7 \\
+Without constant-time slot & 19.4 & +0.5 & A-Tim (+3.2) & 67.1 & 18.5 \\
+Without fragmentation & 17.5 & $-1.4$ & - & 67.1 & 17.8 \\
+Without embedding encryption & 20.3 & +1.4 & A-Act (+9.0) & 67.1 & - \\
+Without memory isolation (Table~\ref{tab:channels}) & 33.6 & +14.7 & A-Act (+44.9) & - & - \\
+Without DP substitution & 47.6 & +28.8 & A-Sfx (+74.0) & 100.0 & - \\
+Uniform schedule & 18.9 & 0.0 & - & 67.1 & - \\
+Unprotected & 84.0 & +65.1 & - & 100.0 & - \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Design alternatives.} The diagnosis of Section~\ref{sec:res-types} predicts that leakage on the output channel is set by what the surrogate's cell discloses. Table~\ref{tab:alt} tests this with two alternatives in the same harness. Its first two rows are the pipeline with the native TEE model, and redaction with the TEE also keeps the constant-time slot. Per-attack values are means of five seeds, with 95\% confidence half-widths of at most 1.3 points. The first builds cells per identifier type, so that a cell contains values of one type only. Type labels for the vocabulary are taken from the corpus generator, which is an idealised typed lexicon. Mean TRF1 falls from 18.9\% to 10.5\%, with A-Inv falling from 43.8\% to 19.3\% and A-Adapt from 48.1\% to 21.2\%, at unchanged proxy utility.
+
+By type, on seed 42 alone (so the shape-cell values differ slightly from the five-seed means of Table~\ref{tab:types}), A-Inv leakage falls from 86.6\% to 5.5\% for towns, from 76.0\% to 3.1\% for sort codes, from 75.4\% to 7.1\% for dates of birth, and from 72.4\% to 13.2\% for streets, as the median number of same-type values in a cell rises from one or two to between 16 and 63. Medications (91.4\% to 73.0\%), conditions (83.5\% to 67.3\%), and postcodes (64.0\% to 63.2\%) improve little, because their leakage comes from detector misses, which cells cannot repair. The second alternative is the detector-only baseline: every flagged token is replaced by a fixed placeholder, which discloses neither the value nor its cell. With the TEE and the slot, redaction reaches 10.0\%, and without them 15.7\%, which is below every baseline in Fig.~\ref{fig:recon} and below the pipeline itself. On the three proxy tasks redaction and substitution cost the same. Redaction is slightly higher than substitution on A-Sfx (16.1\% against 13.2\%) because A-Sfx takes echoed tokens at face value: an echoed surrogate is a wrong guess, whereas for a placeholder the attacker falls back on its prior, which is sometimes right.
+
+Two conclusions follow. Under an attacker that knows the mechanism, DP substitution over shape-based cells is worse than plain redaction, and with type-aware cells it only matches redaction. The case for surrogates therefore rests entirely on utility, namely that a model reads a fluent sentence with a plausible name better than one with a placeholder. Our proxy tasks cannot test that claim; Section~\ref{sec:res-real} tests it on real models and finds that it holds against opaque placeholders but shrinks to 5.5 to 14 points against typed ones on small models and vanishes on 7B models. And the comparison confirms cell composition as the cause of the output-channel leakage.
+
+To test a construction that does not use the generator's labels, we trained a contextual type classifier (character $n$-grams of the token and its neighbouring words, logistic regression) on the training split and typed each vocabulary entry by the majority of its predictions over its occurrences in unlabelled text. Cells built from these types give a mean TRF1 of $10.4 \pm 0.5\%$, with A-Inv at 19.0\% and A-Adapt at 20.9\%, the same as the idealised lexicon. The classifier is correct on every sensitive token of the synthetic test split, however, because the templates make the type evident from the context, so this shows that the construction works when typing is accurate, not that typing is accurate on real text; the per-type recall on TAB (Section~\ref{sec:res-real}) suggests that it would not be.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{\small Design alternatives: TRF1 (\%) per attack and proxy utility (\%).}
+\label{tab:alt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Configuration & A-Sfx & A-Inv & A-KV & A-Act & A-Tim & A-Adapt & Mean & Utility \\
+\midrule
+Shape cells (default) & 13.2 & 43.8 & 3.2 & 3.2 & 1.8 & 48.1 & 18.9 $\pm$ 0.6 & 67.1 \\
+Type-aware cells & 14.2 & 19.3 & 3.2 & 3.2 & 2.1 & 21.2 & 10.5 $\pm$ 0.5 & 67.2 \\
+Redaction, with TEE & 16.1 & 16.6 & 3.2 & 3.2 & 3.2 & 18.0 & 10.0 $\pm$ 0.6 & 66.7 \\
+Redaction, no TEE & 16.1 & 16.6 & 17.5 & 18.0 & 8.3 & 18.0 & 15.7 $\pm$ 0.9 & 66.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Adaptive Querying}\label{sec:res-adapt}
+
+Fig.~\ref{fig:adaptive} resubmits each prompt up to $T = 5{,}000$ times and lets the attacker accumulate the posterior. For the pipeline, A-Adapt TRF1 rises from 40.1\% at $T = 1$ to 52.3\% at $T = 5{,}000$. Most of the rise occurs within the first four queries, after which growth is slow, and a power law $a + cT^b$ (dashed in Fig.~\ref{fig:adaptive}a, with 95\% CI bands) fits poorly ($R^2 = 0.62$). (Fig.~\ref{fig:adaptive} uses 150 prompts per seed, so its values are not directly comparable with the 600-prompt values of Fig.~\ref{fig:recon}, which uses $T = 16$.) For Output-noise, A-Adapt rises from 35.7\% to 98.4\% and follows a power law closely ($b = 0.39 \pm 0.05$, $R^2 = 0.99$), because fresh output noise on every query averages out. The pipeline's six-attack mean moves only from 17.6\% to 19.6\% over the same range (panel b). Its per-prompt DP still composes across resubmissions: $T$ resubmissions spend $T\eps$, so the formal budget is exhausted long before the empirical leakage saturates, and a deployment needs per-user limits on resubmission of the same prompt or reuse of surrogates across turns~\cite{zheng2026dp3}. We measure the effect of resubmission but do not implement session-level accounting.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/fig7_adaptive.png}
+\caption{\small Adaptive querying, 150 prompts per seed: (a) A-Adapt TRF1 against query budget $T$; (b) mean TRF1 at $T = 1$ and $T = 5{,}000$.}
+\label{fig:adaptive}
+\end{figure}
+
+The output monitor (\ref{app:monitor}) detects 11.8\% of attacks at a 2.0\% false-positive rate on a synthetic model of output distributions, which is close to chance; we attribute none of the pipeline's protection to it, and removing it changes no reported result.
+
+\subsection{Utility}\label{sec:res-utility}
+
+Without protection all three proxy tasks score 100\%. With the pipeline, arithmetic exact match and summary token overlap stay at $100.0 \pm 0.0\%$, while fact-lookup accuracy falls to $1.3 \pm 0.6\%$. Arithmetic and summary overlap are unaffected, because numerals in these tasks are rarely flagged and unflagged text passes unchanged. Fact lookup collapses because the made-up capitalised answers in this task are flagged as names and replaced. Mean retention is $67.1 \pm 0.2\%$, which is the average of two unaffected tasks and one collapsed task. It is not representative of real-world task retention, and we report it only because the ablation and the budget sweep need a single utility figure to track changes. The informative result is the split.
+
+A task whose input contains no flagged token is untouched, and a task whose answer depends on a flagged entity fails, because the model receives a surrogate and answers about the surrogate. The proxy pipeline has no step that maps surrogates in the response back to the original values. Such a step is possible, since the sanitiser knows the surrogate of every flagged value and can restore the originals in the response on the device, as response-aware sanitisation does~\cite{moon2026symmetra}. It recovers tasks that copy or refer to an entity, but not tasks that require the model to reason about the true value, such as a drug interaction for a substituted medication. We evaluate restoration on a real model with entity-dependent questions in Section~\ref{sec:res-real}. Utility on PII-free tasks depends mainly on detector precision.
+
+\subsection{Latency}\label{sec:res-latency}
+
+These latency figures come from a host CPU, not an edge device, so they give the cost structure of the pipeline, not its overhead on target hardware, and they do not show that the 15\% target of Section~\ref{sec:goals} is met there. Table~\ref{tab:latency} breaks down latency on the host for 128 input and 64 output tokens, averaged over five runs, with a slot of 21.7\,ms. Detection, fragmentation, DP substitution, encryption, and the monitor together cost under 6\,ms, or about 0.4\% of the 1{,}356\,ms baseline. Constant-time padding dominates, at 195\,ms or 14.4\%, for a total overhead of 14.8\% with hardware AES. Without hardware AES, KV eviction costs 35.7\,ms instead of 0.5\,ms, and total overhead rises to 17.6\%. At the 4{,}096-dimensional embedding width, AES-GCM takes 0.29\,ms with hardware AES and 8.24\,ms without it for 128 tokens, and 5.09\,ms and 136.6\,ms for 2{,}048 tokens.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\small Latency breakdown on the host CPU (not device measurements).}
+\label{tab:latency}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Hardware AES} & \multicolumn{2}{c}{Software AES} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Component & ms & \% & ms & \% \\
+\midrule
+Unprotected end-to-end & 1355.7 $\pm$ 43.8 & 100 & 1355.7 $\pm$ 43.8 & 100 \\
+Detection (classifier and regex) & 2.65 $\pm$ 0.53 & 0.2 & 2.65 $\pm$ 0.53 & 0.2 \\
+Fragmentation & 0.30 $\pm$ 0.05 & 0.0 & 0.30 $\pm$ 0.05 & 0.0 \\
+DP substitution & 0.13 $\pm$ 0.14 & 0.0 & 0.13 $\pm$ 0.14 & 0.0 \\
+Embedding encryption and decryption & 0.22 $\pm$ 0.04 & 0.0 & 2.90 $\pm$ 0.00 & 0.2 \\
+Constant-time padding (64 tokens) & 194.98 $\pm$ 20.42 & 14.4 & 194.98 $\pm$ 20.42 & 14.4 \\
+KL monitor & 2.13 $\pm$ 0.42 & 0.2 & 2.13 $\pm$ 0.42 & 0.2 \\
+KV eviction & 0.54 $\pm$ 0.13 & 0.0 & 35.69 $\pm$ 8.69 & 2.6 \\
+Total overhead & 200.9 $\pm$ 20.7 & 14.8 & 238.8 $\pm$ 23.8 & 17.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because padding dominates, overhead depends on the timing jitter of the host, which sets the 99th-percentile slot. Across four full runs of the released code, total overhead at 128 tokens was 14.8\% in the reference run, 19.9\% in an independent rerun on a comparable two-core host (slot 29.9\,ms, padding 19.4\%), and 31.6\% and 22.1\% in two clean-room reruns on shared hosts, while all privacy and utility results were identical to the last digit in every run. Overhead figures from a single run on a shared host should therefore be read as indicative only. Overhead also varies with prompt length (Fig.~\ref{fig:longctx}). With hardware AES it is 19 to 22\% for prompts of 32 to 64 tokens, about 15\% at 128 to 256 tokens, 29 to 34\% at 512 to 1{,}024 tokens, where KV eviction begins, and about 9\% at 2{,}048 tokens. Without hardware AES it reaches 58 to 59\% at 512 to 1{,}024 tokens.
+
+The slot is calibrated on 128-token prompts, so it overpads short prompts and is overrun by long ones, which adds little padding but leaves the overrunning tokens' timing exposed. A slot calibrated per length bucket would address both effects; we have not measured it, because host jitter on the shared machine is larger than the effect to be measured. The 15\% target of Section~\ref{sec:goals} is therefore not met in general. It is met at 128 tokens with hardware AES in one of four runs, and exceeded at other lengths, without hardware AES, and in the other three runs. What the measurements do establish is the cost structure: the privacy and encryption stages are negligible, and the price of timing protection is whatever padding to the 99th percentile costs on the target device.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/fig8_overhead_vs_length.png}
+\caption{\small Host latency overhead against prompt length, with and without hardware AES (95\% CIs).}
+\label{fig:longctx}
+\end{figure}
+
+\subsection{Multilingual Behaviour}\label{sec:res-multi}
+
+The detector is trained on English only. The test split holds 2{,}461 English, 304 Spanish, 265 German, 269 Chinese, and 286 Arabic prompts. Recall and precision are measured on all of them (on 400 for English), and mean TRF1 on up to 300 prompts per language and seed over the five seeds, with 95\% half-widths of 0.2 points or less outside English ($\pm 1.1$ for English on this smaller sample). Against English (recall 87.5\%, precision 99.1\%, mean TRF1 18.9\%), recall is 91.8\% on Spanish, 93.7\% on German, 64.2\% on Chinese, and 72.0\% on Arabic, with precision of 81.3\%, 12.9\%, 90.1\%, and 6.7\%, and mean TRF1 of 10.6\%, 9.2\%, 23.0\%, and 18.6\%. Two failures must be kept apart here.
+
+On Chinese the detector misses tokens, and leakage rises because missed tokens pass unchanged. On Spanish, higher recall lowers TRF1 (10.6\%). On German and Arabic the detector over-flags: a precision of 12.9\% or 6.7\% means that roughly nine in ten flagged tokens are ordinary words. The sanitised prompt would be badly degraded, a utility cost we did not measure per language, and the low TRF1 on German (9.2\%) is an artefact of over-substitution and not better protection. The English-trained detector does not transfer, and the multilingual figures show the failure mode, not multilingual performance. Language-specific detectors are needed in both directions.
+
+\subsection{Validation on Real Models}\label{sec:res-real}
+
+The results so far rest on simulated observation channels. To test the assumptions that matter most, we placed the pipeline in front of four real open-weight models from two families, Qwen2.5-0.5B-Instruct, Qwen2.5-1.5B-Instruct, and Qwen2.5-7B-Instruct~\cite{qwen2025qwen25}, and Mistral-7B-Instruct-v0.3~\cite{jiang2023mistral}, all with greedy decoding. The two smaller models ran on the same two-core host CPU, in 32-bit and 16-bit (bfloat16) floating point; the two 7B models ran in 16-bit floating point on two NVIDIA T4 GPUs, on sanitised prompts prepared on the host. Only isolation is not real here, because the host has no TEE: the KV cache that is attacked is the model's own, the outputs that are attacked are its own responses to the corpus prompts, and utility is its own accuracy. The cells, detector, budget ($\eps = 1.5$), and attacker inversion are those of the main experiments.
+
+For the 0.5B model, leakage is measured on 100 English test prompts holding 1{,}005 sensitive tokens and utility on 200 further prompts; for the 1.5B model, which is three times slower here, on 50 and 100 prompts; and for the 7B models on 500 leakage prompts (5{,}373 sensitive tokens) and 500 utility prompts, drawn the same way, plus 150 clinical notes to summarise. All prompts have at most 600 words (79\% of the split; longer prompts exceeded the host's memory once InferDPT-style perturbation had inflated them). A second run of the 0.5B model on 50 and 200 newly drawn prompts, with new substitution seeds, checks that the results do not depend on the sample, and a rerun of the first utility run reproduced every result exactly. Intervals are 95\% bootstrap half-widths over prompts, at most 7.7 points for leakage and 6.3 points for accuracy on the 0.5B model and at most 10.4 and 9.0 points on the 1.5B model. Table~\ref{tab:real} gives the first run of the two smaller models and the 500-prompt runs of the 7B models; for the 7B models the half-widths are at most 3.6 points for leakage and 4.4 points for accuracy.
+
+Because several cells of Table~\ref{tab:real} lie within these intervals of each other, we tested the contrasts on which the conclusions rest with a paired bootstrap over prompts (10{,}000 resamples, Holm correction across the contrasts of each model). In every model, the pipeline's substitution leaks more than InferDPT-style perturbation and than redaction on the output channel after inversion (by 7.1 to 17.0 points) and more than redaction through the KV cache (by 30.6 to 32.6 points), and with restoration it answers more entity questions correctly than redaction with opaque placeholders (by 35.0 to 45.0 points) and than InferDPT-style perturbation (by 64.0 to 70.2 points); each of these contrasts has a Holm-adjusted $p$ of 0.002 or less, and none of their 95\% intervals includes zero.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{\small Leakage of sensitive tokens and entity-QA accuracy on four real models (\%). Blank cells: not measured; typed redaction's KV leakage equals redaction's.}
+\label{tab:real}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{4}{c}{Leakage of sensitive tokens} & \multicolumn{2}{c}{Entity QA accuracy} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+Input defence & KV, no isolation & Echo & Output & Output, inverted & As answered & Restored \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Qwen2.5-0.5B-Instruct}} \\
+Unprotected & 100.0 & 38.5 & 38.5 & 40.1 & 94.5 & - \\
+Our pipeline substitution & 45.1 & 28.6 & 6.3 & 12.6 & 15.5 & 79.5 \\
+InferDPT-style & 37.6 & 8.0 & 1.2 & 5.6 & 3.0 & 11.0 \\
+Redaction & 14.4 & 3.3 & 3.6 & 5.6 & 7.5 & 34.5 \\
+Redaction, typed & 14.4 & & & & 5.5 & 74.0 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Qwen2.5-1.5B-Instruct}} \\
+Unprotected & 100.0 & 62.3 & 62.3 & 64.5 & 93.0 & - \\
+Our pipeline substitution & 49.1 & 36.8 & 9.0 & 17.8 & 20.0 & 79.0 \\
+InferDPT-style & 42.1 & 2.0 & 0.0 & 4.4 & 2.0 & 15.0 \\
+Redaction & 16.5 & 5.5 & 5.9 & 9.3 & 13.0 & 44.0 \\
+Redaction, typed & 16.5 & & & & 13.0 & 65.0 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Qwen2.5-7B-Instruct (500 leakage and 500 QA prompts)}} \\
+Unprotected & 100.0 & 82.2 & 82.2 & 82.9 & 98.8 & - \\
+Our pipeline substitution & 46.6 & 50.1 & 10.9 & 22.4 & 15.2 & 92.8 \\
+InferDPT-style & 38.7 & 11.0 & 0.9 & 7.1 & 2.6 & 23.2 \\
+Redaction & 15.2 & 5.4 & 6.1 & 8.5 & 7.6 & 54.6 \\
+Redaction, typed & 15.2 & & & & 6.4 & 91.2 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Mistral-7B-Instruct-v0.3 (500 leakage and 500 QA prompts)}} \\
+Unprotected & 100.0 & 80.7 & 80.7 & 81.6 & 94.8 & - \\
+Our pipeline substitution & 46.6 & 52.9 & 9.1 & 24.6 & 15.0 & 85.8 \\
+InferDPT-style & 38.7 & 13.0 & 0.4 & 7.6 & 3.0 & 15.6 \\
+Redaction & 15.2 & 5.3 & 6.2 & 8.3 & 7.2 & 45.6 \\
+Redaction, typed & 15.2 & & & & 7.0 & 88.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{KV cache.} An attacker who reads the model's layer-0 value cache, and matches each vector against the values of all vocabulary entries (151{,}936 for Qwen2.5, 32{,}768 for Mistral), recovers every token of the prompt that the model processed, in every configuration. Layer 0 depends on one token only, so this is a lookup and a sanity check rather than a strong attack: it confirms that the cache is a function of the sanitised tokens, which is the assumption behind A-KV, and the deeper layers below test the harder case. After inverting the mechanism the attacker recovers 45.1\% of sensitive tokens against the pipeline's substitution, 37.6\% against InferDPT-style perturbation, and 14.4\% against redaction, close to the simulated A-KV values without isolation (46.8\% and 37.3\% in Fig.~\ref{fig:recon}, and 17.5\% for redaction without the TEE in Table~\ref{tab:alt}).
+
+The 1.5B model gives the same picture (49.1\%, 42.1\%, and 16.5\%), and so does the second run of the 0.5B model (41.4\%, 33.7\%, and 13.2\%). Qwen2.5-7B's cache also yields every prompt token, and on the 500 prompts of the 7B runs the attacker recovers 46.6\%, 38.7\%, and 15.2\%; Mistral-7B, with a different architecture and tokenizer, gives exactly the same values: once the cache exposes the sanitised prompt, what the attacker learns depends on the substitution and not on the model. This is the leakage that isolation must remove, and on this host nothing removes it.
+
+\textit{Deeper layers and activations.} Layer 0 is the easiest state to invert, because it depends on one token only. For deeper states we used a learned inversion: ridge-regression probes, trained on 29{,}501 tokens of the attacker's own prompts, map an observed state to a token embedding, which is decoded to the nearest vocabulary entry. On the 0.5B model, the residual-stream activations entering layers 6, 12, 18, and 23 reveal 96 to 98\% of all prompt tokens and 54 to 75\% of sensitive tokens without protection, and 22 to 30\% with the pipeline's substitution. The value cache of the same layers reveals 74 to 83\% of all tokens but only 1 to 4\% of sensitive tokens, except at layer 23 (34\%), because a linear probe trained on this little data rarely decodes rare values such as names and identifiers. Depth therefore does not hide the prompt: the activations leak at every layer, and the low figures for mid-layer values are a lower bound set by a weak probe, not evidence of protection. The activation channel of the harness (A-Act) is thus real on this model.
+
+\textit{Output channel.} The 0.5B model repeats far fewer prompt entities than the simulated echo channel assumes. Without protection, 38.5\% of sensitive tokens appear verbatim in its response, against an assumed echo rate of 0.80, and with the pipeline 28.6\% of the surrogates appear. Read at face value, the response then reveals 6.3\% of the original sensitive tokens, and 12.6\% after the attacker inverts the echoed surrogates, against 38.5\% and 40.1\% unprotected. InferDPT-style perturbation leaks least on this channel and redaction is close to it, its leakage coming from tokens that the detector missed. The ordering of the input defences is the same as in Fig.~\ref{fig:recon}, but the absolute output-side values are lower than simulated (an A-Inv of 43.8\% for the pipeline), so for this small model the simulation overstates output-side leakage.
+
+The 1.5B model repeats more: 62.3\% of sensitive tokens unprotected, and with the pipeline 9.0\% at face value and 17.8\% after inversion. Qwen2.5-7B repeats 82.2\% of sensitive tokens unprotected, close to the simulated echo rate of 0.80, and with the pipeline it reveals 10.9\% at face value and 22.4\% after inversion. Mistral-7B behaves almost identically: it repeats 80.7\% of sensitive tokens unprotected and, with the pipeline, reveals 9.1\% at face value and 24.6\% after inversion. Output-side leakage therefore grows with model size, and at 7B parameters the simulation's echo assumption is accurate in both families.
+
+\textit{Utility and entity restoration.} Each utility prompt asks for one entity in the text, such as a surname, a town, or a medication. Unprotected, the 0.5B model answers 94.5\% correctly. Substitution reduces this to 15.5\% and InferDPT-style perturbation to 3.0\%, because the model answers with the surrogate. The correct answers that remain are concentrated in the types that the detector often misses: 6 of 10 questions about a condition and 3 of 4 about a medication stay correct, against 2 of 42 about a first name. Because the client chose every surrogate or placeholder, it can map them back to the originals in the answer. Restoration raises the pipeline's accuracy to 79.5\%, whereas InferDPT-style perturbation reaches only 11.0\%, since every word of the prompt, not only the entity, was perturbed.
+
+For redaction we gave each value a numbered placeholder so that restoration is possible, and we restore a placeholder in whatever form the model repeats it (with or without brackets, in any case, with a space for the underscore). With opaque placeholders such as \texttt{[ENTITY\_3]}, redaction reaches 34.5\%. With \emph{typed} placeholders such as \texttt{[MEDICATION\_1]}, which name the identifier type of each flagged value, it reaches 74.0\%, 39.5 points more (95\% CI 32.0 to 47.0), and only 5.5 points below substitution, a difference that is not significant (95\% CI $-1.5$ to 12.5, $p = 0.14$).
+
+On the 1.5B model the gap is wider: typed placeholders reach 65.0\% against 79.0\% for substitution (difference 14.0, 95\% CI 2.0 to 26.0, Holm-adjusted $p = 0.029$) and 44.0\% for opaque placeholders, so typed redaction recovers most but not all of the utility of substitution. (The leakage runs use one fixed placeholder. A typed placeholder also reveals the type, which our attacker already knows, so its leakage is the same under this attacker; against an attacker that does not know the types it would disclose them, which we did not measure.) Against opaque placeholders the other models agree: the 1.5B model gives 79.0\% restored against 44.0\%, the second run of the 0.5B model 81.0\% against 41.0\%, Qwen2.5-7B 92.8\% against 54.6\% (98.8\% unprotected), and Mistral-7B 85.8\% against 45.6\% (94.8\% unprotected).
+
+On the 7B models typed placeholders close the gap entirely: Qwen2.5-7B reaches 91.2\% with typed redaction against 92.8\% with substitution (difference 1.6, 95\% CI $-1.6$ to 4.8, $p = 0.35$), and Mistral-7B 88.6\% against 85.8\% (difference $-2.8$, 95\% CI $-6.6$ to 1.0, $p = 0.17$). Exact containment of the gold value is a lenient score, so we also scored every saved answer by token-level F1 and by a judge model, Qwen2.5-1.5B-Instruct, asked without knowing the condition whether the answer gives the same value as the reference.
+
+The judge is stricter (78.0\% unprotected on the 0.5B model) and agrees with exact containment on 69 to 99\% of answers per condition across the models, and the ranking is unchanged: with restoration the pipeline scores 69.0\% by the judge and 73.9\% by token F1 on the 0.5B model, against 29.0\% and 32.4\% for opaque redaction; the 1.5B answers give 69.0\% against 36.0\% (there the judge is the model that answered, so these figures are less independent); on the first 7B runs (200 prompts each), Qwen2.5-7B, judged by the smaller model, gives 74.5\% and 83.6\% against 37.0\% and 47.9\%, and Mistral-7B gives 70.5\% and 69.1\% against 34.0\% and 29.8\%. For the 500-prompt 7B runs we also used a judge from a third model family, Phi-3.5-mini-instruct~\cite{abdin2024phi3}, blind to the condition and in shuffled order. It agrees with exact containment on 94.1\% of the 9{,}000 answers (87.2 to 99.2\% per condition).
+
+With restoration it scores substitution at 89.6\% and 80.0\% (Qwen2.5-7B and Mistral-7B), typed redaction at 90.6\% and 84.8\%, and opaque redaction at 50.6\% and 36.4\%. By this judge typed redaction is level with substitution on Qwen2.5-7B (difference 1.0 points, 95\% CI $-2.0$ to 4.0) and ahead of it on Mistral-7B (4.8 points, 95\% CI 0.8 to 8.8, $p = 0.02$), and both lead opaque redaction by about 40 points. On every real model, substitution with restoration therefore keeps entity answers far more usable than redaction with opaque placeholders. Typed placeholders close most of that gap on the small models and all of it on the 7B models, so the utility argument for surrogates over redaction is weaker than it first appears: redaction with typed placeholders leaks less under our attacker (Table~\ref{tab:alt}) and answers entity questions about as well.
+
+\textit{Summarisation.} Entity questions test one value at a time, so the 7B runs also asked each model to summarise 150 clinical notes, unprotected, with the pipeline's substitution, and with typed-placeholder redaction, and restored the summaries on the client. Typed redaction keeps the most gold values in the restored summary (97.5\% for Qwen2.5-7B and 96.8\% for Mistral-7B, against 83.8\% and 90.4\% for substitution and 90.0\% and 92.3\% unprotected), because a placeholder is copied verbatim while a surrogate is sometimes paraphrased. Both protected summaries differ in wording from the unprotected one (ROUGE-L F1 of 53.5 to 59.3\%), substitution slightly less.
+
+\textit{Latency and memory.} On the host the 0.5B model decodes at $100.7 \pm 13.6$\,ms per token, measured on 40 prompts of any length. The 99th-percentile slot is 125.6\,ms, and padding each of 64 output tokens to it adds $1{,}456 \pm 824$\,ms to a request of $9{,}615 \pm 4{,}352$\,ms, while detection and substitution take 15\,ms and the encryption and decryption of the input embeddings 2.4\,ms. Total overhead, measured as the protected request against the unprotected one, is 17.2\%; the three itemised components account for 15.3 points of it. It lies within the 14.8 to 31.6\% range of the proxy decoder and is again set almost entirely by padding; 4.2\% of tokens overran the slot. The process occupies about 3.2\,GiB with the model loaded.
+
+\textit{Detector on real text.} On 3{,}000 sentences of Wikipedia text from the Few-NERD test split~\cite{ding2021fewnerd}, the detector trained on our synthetic corpus flags $60.3 \pm 2.2\%$ of person tokens and $61.1 \pm 1.8\%$ of location tokens, against an English recall of 87.5\% on the synthetic test split. It flags 5.3\% of tokens that carry no annotation, and 32.4\% of the tokens it flags are persons or places, the rest being other annotated entity types or unannotated tokens. On the 127 test documents of the Text Anonymization Benchmark (TAB)~\cite{pilan2022tab}, court cases of the European Court of Human Rights in which annotators marked every span that must be masked to protect the applicant, the detector finds 58.0\% of the words to be masked (95\% CI 56.3 to 59.8, bootstrapped over documents) at 53.7\% precision, and only 43.1\% of the words in person names.
+
+Off-the-shelf detectors do much better: Microsoft Presidio~\cite{presidio} with a small spaCy model finds 80.2\% (78.1 to 82.3) at 54.2\% precision, including 74.0\% of person-name words, and the GLiNER PII model~\cite{zaratiana2024gliner} finds 80.3\% (77.7 to 82.6) at 53.5\% precision, including 95.9\% of person-name words. Recall on real prose is therefore well below the synthetic figure for our classifier, and since a missed token passes in plaintext, selective substitution with this detector would leak more on real text than in the harness. A stronger detector closes part of the gap, but none reaches the synthetic figure, so recall per type remains the quantity to report. Section~\ref{sec:res-types} separates the two causes of leakage with a perfect detector.
+
+\textit{Further baselines.} We added three published text sanitisers on the 0.5B model, run on the first prompts of the same samples with the same seeds, so that they pair with Table~\ref{tab:real}: SanText+~\cite{yue2021santext} and CusText+~\cite{chen2023custext}, implemented from their authors' code over our vocabulary and embeddings, and DP-Prompt~\cite{utpala2023dpprompt}, which paraphrases the prompt with google/flan-t5-base, sampling each token from logits clipped to a range of 20 at temperature 0.75 (53 per token). SanText+ treats the rarest half of the vocabulary as sensitive and replaces those words, and 20\% of the others, by words drawn from the sensitive half; with our unit-norm embeddings we ran it at $\eps = 1.5$ and at $\eps = 15$, where its preference for near neighbours is comparable to that of the GloVe vectors it was designed for at $\eps$ of about 2.
+
+CusText+ partitions the vocabulary into groups of 20 near neighbours and keeps stopwords. Table~\ref{tab:morebase} gives the results; its leakage half-widths are at most 8.8 points and its accuracy half-widths at most 10.6. DP-Prompt has no surrogate to invert or restore, so its echo column counts originals that survive the paraphrase and reach the output, and on its 40 and 80 prompts the pipeline gives 47.0\%, 14.5\%, and 76.2\%. SanText+ leaks more through the cache than the pipeline (58.8 and 70.4\% against 45.2\%), because rarity is a poor proxy for sensitivity: frequent identifier values, such as common drug names and towns, are never replaced.
+
+CusText+ leaks about as much through the cache as the pipeline and little through the output, but, like InferDPT-style perturbation, it rewrites most of the prompt and keeps only 10.1\% of entity answers after restoration. DP-Prompt at this budget keeps many identifiers verbatim (60.7\% reach the cache) and answers 56.2\% of entity questions with no restoration possible. Among the substitution methods, the pipeline with restoration keeps the most utility (78.9\% against at most 51.4\%; the difference to SanText+ at $\eps = 15$ is 27.5 points, 95\% CI 14.7 to 39.4), but none of them, the pipeline included, leaks as little through the cache as redaction (11.7\%).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{\small Further baselines on Qwen2.5-0.5B-Instruct (\%), on 50 leakage and 109 QA prompts from Table~\ref{tab:real} (DP-Prompt: 40 and 80).}
+\label{tab:morebase}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& \multicolumn{3}{c}{Leakage} & \multicolumn{2}{c}{Entity QA} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Input defence & KV, no isolation & Echo & Output, inverted & As answered & Restored \\
+\midrule
+Our pipeline substitution & 45.2 & 31.7 & 14.2 & 17.4 & 78.9 \\
+InferDPT-style & 38.8 & 6.2 & 3.5 & 2.8 & 9.2 \\
+Redaction & 11.7 & 2.5 & 3.5 & 7.3 & 36.7 \\
+SanText+ ($\eps = 1.5$) & 58.8 & 18.1 & 12.9 & 31.2 & 45.0 \\
+SanText+ ($\eps = 15$) & 70.4 & 15.6 & 12.3 & 41.3 & 51.4 \\
+CusText+ ($\eps = 1.5$) & 47.5 & 5.8 & 3.1 & 1.8 & 10.1 \\
+DP-Prompt ($T = 0.75$) & 60.7 & 16.3 & 16.3 & 56.2 & - \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Taken together, the real models confirm three assumptions of the simulation, that the KV cache exposes the sanitised prompt, that activations leak it at every depth, and that the ordering of the input defences holds, and qualify two: the output channel leaks less than the assumed echo rate implies for the small models but matches it at 7B parameters in both families, and detector recall on real text is lower. Isolation against these attacks remains untested; Section~\ref{sec:secure} shows only that the secure path runs inside OP-TEE under emulation.
+
+% =====================================================================
+\section{Discussion and Limitations}\label{sec:discussion}
+
+The results separate what the pipeline achieves from why it achieves it. This section first draws out what the decomposition implies for the design and evaluation of layered defences, and then states the limits within which the findings hold.
+
+\subsection{Implications for Layered Defences}\label{sec:implications}
+
+The results suggest five changes to how such pipelines are designed and evaluated.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \emph{Build cells per identifier type.} Each cell should contain many plausible values of each type. Our DP guarantee holds within a cell, but cell disclosure makes it irrelevant for low-cardinality types, and no choice of $\eps$ compensates. With an idealised typed lexicon, type-aware cells cut mean leakage from 18.9\% to 10.5\% (Table~\ref{tab:alt}); how much of this survives an imperfect lexicon is open. Stating the cell-disclosure caveat next to the DP statement would prevent the guarantee being read as protection of the value.
+\item \emph{Treat detector recall as the binding constraint.} A missed token passes in plaintext, and a falsely flagged token costs utility, so selective methods should report recall and precision by identifier type and by language, and on real text.
+\item \emph{Remove mechanisms whose benefit cannot be measured.} Under our attacker, fragmentation either helps the attacker or has no effect, and the sensitivity-weighted schedule has no effect on reconstruction while its budgets reveal the identifier type (Section~\ref{sec:privacy}). We would retain TEE isolation, embedding encryption, and the constant-time slot, each of which has a measured benefit on its channel, replace the weighted schedule by a uniform one, remove fragmentation, and redesign the output monitor (\ref{app:monitor}).
+\item \emph{Calibrate the slot on the target.} The constant-time slot should be calibrated per length bucket and on the target device, because padding dominates cost and depends on timing jitter; this is a proposal that we have not measured.
+\item \emph{Use redaction as a baseline.} Plain redaction leaked less than DP substitution here. On real models, substitution with restoration kept 79 to 93\% accuracy on entity questions against 34 to 55\% for redaction with opaque placeholders, but typed placeholders closed most of that gap (Section~\ref{sec:res-real}). A surrogate method has to show a utility gain over typed redaction, not over opaque redaction.
+\end{enumerate}
+
+More broadly, a layered defence should be evaluated layer by layer with an attacker that knows the mechanism. Our combined result looks favourable, but the ablation shows that most of its benefit comes from replacing the detected tokens and from isolation, and none from the DP mechanism itself.
+
+\textit{An evaluation checklist for layered prompt defences.} The study suggests seven checks that a published evaluation of such a defence should pass.
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item State the neighbouring relation of every DP claim and what it conditions on (mask, cells, schedule).
+\item Give the attacker the mechanism, the candidate sets, and a prior, and let it invert the mechanism exactly.
+\item Report detector recall and precision per identifier type and per language, and on real text.
+\item Report leakage per channel, and separate the claims that hold only if isolation holds.
+\item Include plain and typed redaction as baselines, with restoration wherever the method itself restores.
+\item Ablate every layer, also under an attacker that cannot link mentions of one entity.
+\item Vary the channel assumptions independently, not only all together.
+\end{enumerate}
+
+\subsection{Limitations}\label{sec:limits}
+
+The study isolates mechanisms under explicit assumptions, and its conclusions hold within five limits, stated here once.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Isolation and channels are modelled.} TrustZone isolation is a software model in the leakage experiments and what each attack observes is simulated; the cryptography runs for real, and the secure path (decryption and attention over an encrypted KV cache) runs in OP-TEE on an emulated board, which tests that it works and how much secure memory it has, not that it resists attack. Absolute TRF1 values are therefore not predictions for a device, and the memory-channel results state what isolation is worth if it holds, not that an implementation holds under memory pressure, cache contention, or implementation flaws~\cite{cerdeira2020sok}. The ordering of the defences is robust to the channel assumptions (Section~\ref{sec:res-strength}), and real models confirm that the state isolation must protect does expose the prompt (Section~\ref{sec:res-real}), but the protection itself is unmeasured, and emulated timings say nothing about a device.
+\item \textbf{No edge device.} The real models ran on a host CPU and two data-centre GPUs, up to 7 billion parameters and 600 words per prompt. The latency results give the cost structure, dominated by padding, not the overhead on an edge board, and the 15\% target is not shown to be met.
+\item \textbf{Synthetic identifiers.} The corpus has synthetic identifiers and small vocabularies for the low-cardinality types, which makes cell disclosure more severe than with full drug or place lists; Eq.~\ref{eq:cellpred} says how severe it is for any vocabulary. Real text enters through detector recall (Few-NERD and TAB) and the real-model runs, not through the leakage harness itself; the harness reaches real-text conditions only by lowering the detector's recall to the measured value (Table~\ref{tab:recall}), which assumes that misses fall at random across types. Clinical notes (i2b2) were not available to us.
+\item \textbf{Simplified baselines.} The baselines reimplement each method's core mechanism over the same vocabulary and attacker. Our InferDPT-style baseline lacks the original's extraction step, so its utility is a lower bound. SanText+, CusText+, and DP-Prompt were evaluated on the real 0.5B model only, on 40 to 109 prompts, and DP-Prompt with the smallest paraphraser of its paper.
+\item \textbf{A strong attacker and a per-prompt guarantee.} The attacker knows the slots, types, mechanism, and a value prior, so TRF1 is an upper bound under the channel model rather than typical leakage; priors that do not come from the generator's frequencies are tested in Section~\ref{sec:res-strength}. The guarantee holds per prompt, and no session-level guarantee is given; reusing perturbations of recurring tokens~\cite{zheng2026dp3} is one way to extend it.
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+
+We built a three-layer pipeline against prompt leakage in LLM inference intended for devices, and evaluated each layer separately against an attacker that knows the mechanism. The central figures are conditional: TEE isolation was assumed, not measured, and no edge device was used. Under that assumption and with the detector's synthetic recall of 87\%, the pipeline reduces mean token-reconstruction F1 from 84.0\% to 18.9\%, the lowest of the nine configurations, and the ordering is stable under weaker and stronger attackers; at the 58\% recall our detector reaches on real text, it rises to 30.5\%, above perturbing every token. Replacing detected tokens removes the most leakage and isolating memory accounts for the pipeline's advantage over the other input defences, whereas the DP mechanism adds nothing over uniform resampling and on the output channel selective DP substitution leaks more than perturbing every token. Leakage is dominated by detector misses and by cell disclosure, the privacy budget barely matters, and fragmentation, sensitivity-weighted budgets, and the output monitor give no measurable benefit; type-aware cells and plain redaction each reduce mean leakage to about 10\%.
+
+On four real models from two families, Qwen2.5-0.5B, 1.5B, and 7B and Mistral-7B, the KV cache exposes the sanitised prompt exactly, the activations of the 0.5B model expose most of it at every depth, the memory-channel leakage that isolation must remove is therefore real, and the ordering of input defences matches the simulation. Output-side leakage grew with model size and matched the simulated echo rate at 7B parameters in both families. Substitution followed by restoration of the originals on the client kept 79 to 93\% accuracy on entity questions, against 34 to 55\% for redaction with opaque placeholders, but redaction with typed placeholders came within 5.5 to 14 points of substitution on the small models and within 3 points on the 7B models, where it also kept more facts in summaries, while leaking less under an attacker that already knows the identifier types, which makes typed redaction the best trade-off we found. The detector reached 58\% recall on real court text, against about 80\% for Microsoft Presidio and GLiNER. The formal guarantee is conditional $\eps$-DP of the substitution step, not end-to-end prompt privacy.
+
+Future work will address what this study did not show. First, we will move the emulated OP-TEE trusted application to an Arm edge device, such as an NVIDIA Jetson Orin, with a deployable model and attestation, to measure isolation, attestation, and end-to-end overhead on hardware and to test whether the 15\% latency target is met. Second, we will build a deployable form of type-aware cells, calibrate the decoding slot per length bucket, and move the sanitiser inside the TEE. Third, we will mount a practical attack on the timing channel and stronger inversion of the deeper states of real models. Finally, we will train a detector on real text to raise recall, and evaluate restoration on tasks beyond entity questions and summaries and on further model families.
+
+% =====================================================================
+\appendix
+\section{The Output Monitor}\label{app:monitor}
+
+The output monitor cannot be validated in this setting. On a synthetic model of benign, injected, and probing output distributions, the CUSUM test detects 11.8\% of attacks at a 2.0\% false-positive rate, and 9.3\% under workload drift. Moving the threshold does not help: detection is 9.7\% at 0.5\% false positives, 12.8\% at 4.7\%, 15.2\% at 9.7\%, and 22.9\% at 18.9\%, and under drift it falls below the false-positive rate at the looser thresholds (12.3\% and 16.6\%). At loose thresholds the monitor is therefore close to chance, and it cannot separate attacks from an ordinary shift in workload. In the simulation its only effect is to drop 11.8\% of an adaptive attacker's queries, which is immaterial at the query budgets tested, so we attribute none of the pipeline's protection to the monitor. Removing it changes no reported result, and it should not be counted as a protective layer until it has been validated on real outputs.
+
+\section*{Declaration of Competing Interest}
+The authors declare that they have no known competing financial interests or personal relationships that may have appeared to influence the work reported in this paper.
+
+\section*{Author Contributions}
+\textbf{Rayan A. Alsemmeari} contributed to the methodology, the software and experiments, the modelling, and original draft preparation.
+
+\textbf{Sheikh Tahir Bakhsh} contributed to conceptualization, the software and experiments, data curation, formal analysis, supervision, project administration, and manuscript reviewing and editing.
+
+\textbf{Noor Zaman Jhanjhi} contributed to identifying the research gap, validation of the experimental results, critical review of the security analysis, and manuscript writing, reviewing, and editing.
+
+\textbf{Mamoona Humayun} contributed to the literature review and identification of the research gap, visualization, and manuscript writing, reviewing, and editing.
+
+\section*{Data Availability Statement}
+The source code, the corpus generator, the generated corpus, and the scripts that regenerate every table and figure in this paper are publicly available at \url{https://github.com/comsiansatd/PromptLeakageEval} under the MIT licence, and are also provided to the editor and reviewers as supplementary material. The repository also contains the generated outputs, raw latency samples, and run logs of the reference run reported here, a pinned list of library versions, and a container definition. One command reproduces all simulation results (privacy and proxy utility) exactly for the stated seeds in the pinned environment, as confirmed by a clean-room rerun; latency results depend on the host, and the real-model results are regenerated with the included notebooks on a GPU.
+
+\section*{Acknowledgements}
+This project was funded by the Deanship of Scientific Research (DSR), at King Abdulaziz University, Jeddah, Grant No. (IPP: 1540-611-2025). The authors acknowledge with thanks DSR for technical and financial support.
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies in the Manuscript Preparation Process}
+During the preparation of this work, the authors used Claude Opus and Claude Fable (Anthropic) for LaTeX file generation and English language correction. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. This follows the Elsevier requirement that AI use must be disclosed and that authors remain responsible for the final manuscript.
+
+
+\begin{thebibliography}{54}
+
+\bibitem{xu2025resource}
+M.~Xu, D.~Cai, W.~Yin, S.~Wang, X.~Jin, and X.~Liu, ``Resource-efficient algorithms and systems of foundation models: A survey,'' \emph{ACM Computing Surveys}, vol.~57, no.~5, art.~110, pp.~1--39, Jan.\ 2025, doi:10.1145/3706418.
+
+\bibitem{zheng2025edgellmsurvey}
+Y.~Zheng, Y.~Chen, B.~Qian, X.~Shi, Y.~Shu, and J.~Chen, ``A review on edge large language models: Design, execution, and applications,'' \emph{ACM Computing Surveys}, vol.~57, no.~8, art.~206, pp.~1--35, Aug.\ 2025, doi:10.1145/3719664.
+
+\bibitem{li2026promptecho}
+S.~Li, T.~Cui, M.~Chen, X.~Lin, Z.~Gu, X.~Deng, K.~Xu, and Q.~Li, ``From length to content: Token-length side-channel attacks on LLM API merged outputs,'' in \emph{Proc.\ 35th USENIX Security Symposium}, Baltimore, MD, USA, Aug.\ 2026. \url{https://www.usenix.org/conference/usenixsecurity26/presentation/li-sijia}
+
+\bibitem{song2025earlybird}
+L.~Song, Z.~Pang, W.~Wang, Z.~Wang, X.~Wang, H.~Chen, W.~Song, Y.~Jin, D.~Meng, and R.~Hou, ``The early bird catches the leak: Unveiling timing side channels in LLM serving systems,'' \emph{IEEE Transactions on Information Forensics and Security}, vol.~20, pp.~11431--11446, 2025, doi:10.1109/TIFS.2025.3622954.
+
+\bibitem{luo2026shadowcache}
+Z.~Luo, S.~Shao, S.~Zhang, L.~Zhou, Y.~Hu, C.~Zhao, Z.~Liu, and Z.~Qin, ``Shadow in the cache: Unveiling and mitigating privacy risks of KV-cache in LLM inference,'' in \emph{Proc.\ Network and Distributed System Security Symposium (NDSS)}, San Diego, CA, USA, Feb.\ 2026, doi:10.14722/ndss.2026.240258.
+
+\bibitem{das2025llmsurvey}
+B.~C.~Das, M.~H.~Amini, and Y.~Wu, ``Security and privacy challenges of large language models: A survey,'' \emph{ACM Computing Surveys}, vol.~57, no.~6, art.~152, pp.~1--39, Feb.\ 2025, doi:10.1145/3712001.
+
+\bibitem{yao2024llmsecurity}
+Y.~Yao, J.~Duan, K.~Xu, Y.~Cai, Z.~Sun, and Y.~Zhang, ``A survey on large language model (LLM) security and privacy: The good, the bad, and the ugly,'' \emph{High-Confidence Computing}, vol.~4, no.~2, art.~100211, 2024, doi:10.1016/j.hcc.2024.100211.
+
+\bibitem{luo2026cryptollm}
+J.~Luo, Y.~Zhang, Z.~Zhang, S.~Liu, Y.~Dong, H.~Li, Y.~Yu, H.~Wang, X.~Zhou, \emph{et~al.}, ``Cryptography-based privacy-preserving large language models: A lifecycle survey of frameworks, methods, and future directions,'' \emph{Artificial Intelligence Review}, vol.~59, no.~2, art.~64, 2026, doi:10.1007/s10462-025-11466-6.
+
+\bibitem{lu2025bumblebee}
+W.-j.~Lu, Z.~Huang, Z.~Gu, J.~Li, J.~Liu, C.~Hong, K.~Ren, T.~Wei, and W.~Chen, ``BumbleBee: Secure two-party inference framework for large transformers,'' in \emph{Proc.\ Network and Distributed System Security Symposium (NDSS)}, San Diego, CA, USA, Feb.\ 2025, doi:10.14722/ndss.2025.230057.
+
+\bibitem{xu2025edgellm}
+D.~Xu, W.~Yin, H.~Zhang, X.~Jin, Y.~Zhang, S.~Wei, M.~Xu, and X.~Liu, ``EdgeLLM: Fast on-device LLM inference with speculative decoding,'' \emph{IEEE Transactions on Mobile Computing}, vol.~24, no.~4, pp.~3256--3273, Apr.\ 2025, doi:10.1109/TMC.2024.3513457.
+
+\bibitem{wang2026tzllm}
+X.~Wang, J.~Shi, Z.~Zhao, Y.~Yu, Z.~Hua, and J.~Gu, ``TZ-LLM: Protecting on-device large language models with Arm TrustZone,'' in \emph{Proc.\ 21st European Conference on Computer Systems (EuroSys)}, Edinburgh, UK, Apr.\ 2026, pp.~657--674, doi:10.1145/3767295.3769334.
+
+\bibitem{tong2025inferdpt}
+M.~Tong, K.~Chen, J.~Zhang, Y.~Qi, W.~Zhang, N.~Yu, T.~Zhang, and Z.~Zhang, ``InferDPT: Privacy-preserving inference for closed-box large language models,'' \emph{IEEE Transactions on Dependable and Secure Computing}, vol.~22, no.~5, pp.~4625--4640, Sep./Oct.\ 2025, doi:10.1109/TDSC.2025.3550389.
+
+\bibitem{feyisetan2020textdp}
+O.~Feyisetan, B.~Balle, T.~Drake, and T.~Diethe, ``Privacy- and utility-preserving textual analysis via calibrated multivariate perturbations,'' in \emph{Proc.\ 13th ACM Int.\ Conf.\ on Web Search and Data Mining (WSDM)}, Houston, TX, USA, Feb.\ 2020, pp.~178--186, doi:10.1145/3336191.3371856.
+
+\bibitem{yang2024penetralium}
+M.~Yang, W.~Yi, J.~Wang, H.~Hu, X.~Xu, and Z.~Li, ``Penetralium: Privacy-preserving and memory-efficient neural network inference at the edge,'' \emph{Future Generation Computer Systems}, vol.~156, pp.~30--41, Jul.\ 2024, doi:10.1016/j.future.2024.03.008.
+
+\bibitem{zhang2024privacyasst}
+X.~Zhang, H.~Xu, Z.~Ba, Z.~Wang, Y.~Hong, J.~Liu, Z.~Qin, and K.~Ren, ``PrivacyAsst: Safeguarding user privacy in tool-using large language model agents,'' \emph{IEEE Transactions on Dependable and Secure Computing}, vol.~21, no.~6, pp.~5242--5258, Nov./Dec.\ 2024, doi:10.1109/TDSC.2024.3372777.
+
+\bibitem{carlini2021extracting}
+N.~Carlini, F.~Tram\`er, E.~Wallace, M.~Jagielski, A.~Herbert-Voss, K.~Lee, A.~Roberts, T.~Brown, D.~Song, \'U.~Erlingsson, A.~Oprea, and C.~Raffel, ``Extracting training data from large language models,'' in \emph{Proc.\ 30th USENIX Security Symposium}, Aug.\ 2021, pp.~2633--2650. \url{https://www.usenix.org/conference/usenixsecurity21/presentation/carlini-extracting}
+
+\bibitem{morris2024lminversion}
+J.~X.~Morris, W.~Zhao, J.~T.~Chiu, V.~Shmatikov, and A.~M.~Rush, ``Language model inversion,'' in \emph{Proc.\ 12th Int.\ Conf.\ on Learning Representations (ICLR)}, Vienna, Austria, May 2024. \url{https://proceedings.iclr.cc/paper_files/paper/2024/hash/999fcab97007ebef0cda9949550b4a9e-Abstract-Conference.html}
+
+\bibitem{pan2020privacyrisks}
+X.~Pan, M.~Zhang, S.~Ji, and M.~Yang, ``Privacy risks of general-purpose language models,'' in \emph{Proc.\ IEEE Symposium on Security and Privacy (S\&P)}, San Francisco, CA, USA, May 2020, pp.~1314--1331, doi:10.1109/SP40000.2020.00095.
+
+\bibitem{morris2023embeddings}
+J.~X.~Morris, V.~Kuleshov, V.~Shmatikov, and A.~M.~Rush, ``Text embeddings reveal (almost) as much as text,'' in \emph{Proc.\ 2023 Conf.\ on Empirical Methods in Natural Language Processing (EMNLP)}, Singapore, Dec.\ 2023, pp.~12448--12460, doi:10.18653/v1/2023.emnlp-main.765.
+
+\bibitem{wu2025kvleak}
+G.~Wu, Z.~Zhang, J.~Niu, W.~Wang, Y.~Zhang, Y.~Wu, and Y.~Zhang, ``I know what you asked: Prompt leakage via KV-cache sharing in multi-tenant LLM serving,'' in \emph{Proc.\ Network and Distributed System Security Symposium (NDSS)}, San Diego, CA, USA, Feb.\ 2025, doi:10.14722/ndss.2025.241772.
+
+\bibitem{gu2025promptcaching}
+C.~Gu, X.~L.~Li, R.~Kuditipudi, P.~Liang, and T.~Hashimoto, ``Auditing prompt caching in language model APIs,'' in \emph{Proc.\ 42nd Int.\ Conf.\ on Machine Learning (ICML)}, PMLR, vol.~267, 2025, pp.~20477--20496. \url{https://proceedings.mlr.press/v267/gu25b.html}
+
+\bibitem{liu2024promptinjection}
+Y.~Liu, Y.~Jia, R.~Geng, J.~Jia, and N.~Z.~Gong, ``Formalizing and benchmarking prompt injection attacks and defenses,'' in \emph{Proc.\ 33rd USENIX Security Symposium}, Philadelphia, PA, USA, Aug.\ 2024, pp.~1831--1847. \url{https://www.usenix.org/conference/usenixsecurity24/presentation/liu-yupei}
+
+\bibitem{dwork2014algorithmic}
+C.~Dwork and A.~Roth, ``The algorithmic foundations of differential privacy,'' \emph{Foundations and Trends in Theoretical Computer Science}, vol.~9, no.~3--4, pp.~211--407, Aug.\ 2014, doi:10.1561/0400000042.
+
+\bibitem{du2023dpforward}
+M.~Du, X.~Yue, S.~S.~M.~Chow, T.~Wang, C.~Huang, and H.~Sun, ``DP-Forward: Fine-tuning and inference on language models with differential privacy in forward pass,'' in \emph{Proc.\ ACM SIGSAC Conf.\ on Computer and Communications Security (CCS)}, Copenhagen, Denmark, Nov.\ 2023, pp.~2665--2679, doi:10.1145/3576915.3616592.
+
+\bibitem{dernoncourt2017deid}
+F.~Dernoncourt, J.~Y.~Lee, O.~Uzuner, and P.~Szolovits, ``De-identification of patient notes with recurrent neural networks,'' \emph{Journal of the American Medical Informatics Association}, vol.~24, no.~3, pp.~596--606, 2017, doi:10.1093/jamia/ocw156.
+
+\bibitem{pilan2022tab}
+I.~Pil\'an, P.~Lison, L.~{\O}vrelid, A.~Papadopoulou, D.~S\'anchez, and M.~Batet, ``The Text Anonymization Benchmark (TAB): A dedicated corpus and evaluation framework for text anonymization,'' \emph{Computational Linguistics}, vol.~48, no.~4, pp.~1053--1101, 2022, doi:10.1162/coli\_a\_00458.
+
+\bibitem{zheng2026dp3}
+L.~Zheng, C.~Zhang, F.~Yuan, K.~Cheng, T.~Zhang, A.~Song, and Y.~Shen, ``DP3: Differentially private prompt perturbation for multi-turn LLM inference,'' in \emph{Findings of the Association for Computational Linguistics: ACL 2026}, San Diego, CA, USA, Jul.\ 2026, pp.~18538--18552, doi:10.18653/v1/2026.findings-acl.924.
+
+\bibitem{moon2026symmetra}
+S.~Moon, J.~Jeong, and T.~Park, ``SYMMETRA: Semantic prompt sanitization for end-to-end utility-preserving privacy protection in LLM interactions,'' in \emph{Findings of the Association for Computational Linguistics: EMNLP 2026}, Budapest, Hungary, Oct.\ 2026, pp.~19729--19749, doi:10.18653/2026.findings-emnlp.935.
+
+\bibitem{abadi2016dpsgd}
+M.~Abadi, A.~Chu, I.~Goodfellow, H.~B.~McMahan, I.~Mironov, K.~Talwar, and L.~Zhang, ``Deep learning with differential privacy,'' in \emph{Proc.\ ACM SIGSAC Conf.\ on Computer and Communications Security (CCS)}, Vienna, Austria, Oct.\ 2016, pp.~308--318, doi:10.1145/2976749.2978318.
+
+\bibitem{pinto2019trustzone}
+S.~Pinto and N.~Santos, ``Demystifying Arm TrustZone: A comprehensive survey,'' \emph{ACM Computing Surveys}, vol.~51, no.~6, art.~130, pp.~1--36, 2019, doi:10.1145/3291047.
+
+\bibitem{cerdeira2020sok}
+D.~Cerdeira, N.~Santos, P.~Fonseca, and S.~Pinto, ``SoK: Understanding the prevailing security vulnerabilities in TrustZone-assisted TEE systems,'' in \emph{Proc.\ IEEE Symposium on Security and Privacy (S\&P)}, San Francisco, CA, USA, May 2020, pp.~1416--1432, doi:10.1109/SP40000.2020.00061.
+
+\bibitem{mo2024confidentialml}
+F.~Mo, Z.~Tarkhani, and H.~Haddadi, ``Machine learning with confidential computing: A systematization of knowledge,'' \emph{ACM Computing Surveys}, vol.~56, no.~11, pp.~1--40, 2024, doi:10.1145/3670007.
+
+\bibitem{zhang2024nopriv}
+Z.~Zhang, C.~Gong, Y.~Cai, Y.~Yuan, B.~Liu, D.~Li, Y.~Guo, and X.~Chen, ``No privacy left outside: On the (in-)security of TEE-shielded DNN partition for on-device ML,'' in \emph{Proc.\ IEEE Symposium on Security and Privacy (S\&P)}, San Francisco, CA, USA, May 2024, pp.~3327--3345, doi:10.1109/SP54263.2024.00052.
+
+\bibitem{tramer2019slalom}
+F.~Tram\`er and D.~Boneh, ``Slalom: Fast, verifiable and private execution of neural networks in trusted hardware,'' in \emph{Proc.\ 7th Int.\ Conf.\ on Learning Representations (ICLR)}, New Orleans, LA, USA, May 2019. \url{https://iclr.cc/virtual/2019/poster/655}
+
+\bibitem{kuhne2026android}
+M.~Kuhne, S.~Sridhara, A.~Bertschi, N.~Dutly, F.~Aliberti, S.~Capkun, and S.~Shinde, ``Bringing confidential computing to Android,'' in \emph{Proc.\ 24th Annual Int.\ Conf.\ on Mobile Systems, Applications and Services (MobiSys)}, Cambridge, UK, Jun.\ 2026, pp.~979--994, doi:10.1145/3745756.3809250.
+
+\bibitem{ge2018timing}
+Q.~Ge, Y.~Yarom, D.~Cock, and G.~Heiser, ``A survey of microarchitectural timing attacks and countermeasures on contemporary hardware,'' \emph{Journal of Cryptographic Engineering}, vol.~8, no.~1, pp.~1--27, 2018, doi:10.1007/s13389-016-0141-6.
+
+\bibitem{hu2024clinicalner}
+Y.~Hu, Q.~Chen, J.~Du, X.~Peng, V.~K.~Keloth, X.~Zuo, Y.~Zhou, Z.~Li, X.~Jiang, Z.~Lu, K.~Roberts, and H.~Xu, ``Improving large language models for clinical named entity recognition via prompt engineering,'' \emph{Journal of the American Medical Informatics Association}, vol.~31, no.~9, pp.~1812--1820, Sep.\ 2024, doi:10.1093/jamia/ocad259.
+
+\bibitem{lloyd1982kmeans}
+S.~P.~Lloyd, ``Least squares quantization in PCM,'' \emph{IEEE Transactions on Information Theory}, vol.~28, no.~2, pp.~129--137, 1982, doi:10.1109/TIT.1982.1056489.
+
+\bibitem{mcsherry2007expmech}
+F.~McSherry and K.~Talwar, ``Mechanism design via differential privacy,'' in \emph{Proc.\ 48th Annual IEEE Symp.\ on Foundations of Computer Science (FOCS)}, Providence, RI, USA, Oct.\ 2007, pp.~94--103, doi:10.1109/FOCS.2007.66.
+
+\bibitem{kairouz2017composition}
+P.~Kairouz, S.~Oh, and P.~Viswanath, ``The composition theorem for differential privacy,'' \emph{IEEE Transactions on Information Theory}, vol.~63, no.~6, pp.~4037--4049, 2017, doi:10.1109/TIT.2017.2685505.
+
+\bibitem{cuff2016diffmi}
+P.~Cuff and L.~Yu, ``Differential privacy as a mutual information constraint,'' in \emph{Proc.\ 2016 ACM SIGSAC Conf.\ on Computer and Communications Security (CCS)}, Vienna, Austria, Oct.\ 2016, pp.~43--54, doi:10.1145/2976749.2978308.
+
+\bibitem{optee}
+Linaro and the OP-TEE contributors, ``OP-TEE: Open portable trusted execution environment,'' version 4.4.0, open-source software, \url{https://github.com/OP-TEE/optee_os}, accessed December 2026.
+
+\bibitem{page1954cusum}
+E.~S.~Page, ``Continuous inspection schemes,'' \emph{Biometrika}, vol.~41, no.~1--2, pp.~100--115, 1954, doi:10.1093/biomet/41.1-2.100.
+
+\bibitem{stubbs2015i2b2}
+A.~Stubbs and \"{O}.~Uzuner, ``Annotating longitudinal clinical narratives for de-identification: The 2014 i2b2/UTHealth corpus,'' \emph{Journal of Biomedical Informatics}, vol.~58, suppl., pp.~S20--S29, Dec.\ 2015, doi:10.1016/j.jbi.2015.07.020.
+
+\bibitem{efron1979bootstrap}
+B.~Efron, ``Bootstrap methods: Another look at the jackknife,'' \emph{The Annals of Statistics}, vol.~7, no.~1, pp.~1--26, 1979, doi:10.1214/aos/1176344552.
+
+\bibitem{zaratiana2024gliner}
+U.~Zaratiana, N.~Tomeh, P.~Holat, and T.~Charnois, ``GLiNER: Generalist model for named entity recognition using bidirectional transformer,'' in \emph{Proc.\ 2024 Conf.\ of the North American Chapter of the Association for Computational Linguistics (NAACL)}, 2024, pp.~5364--5376, doi:10.18653/v1/2024.naacl-long.300.
+
+\bibitem{qwen2025qwen25}
+Qwen Team (A.~Yang, B.~Yang, B.~Zhang, et al.), ``Qwen2.5 technical report,'' arXiv:2412.15115, 2024, doi:10.48550/arXiv.2412.15115.
+
+\bibitem{jiang2023mistral}
+A.~Q.~Jiang, A.~Sablayrolles, A.~Mensch, C.~Bamford, et al., ``Mistral 7B,'' arXiv:2310.06825, 2023, doi:10.48550/arXiv.2310.06825.
+
+\bibitem{abdin2024phi3}
+M.~Abdin \emph{et al.}, ``Phi-3 technical report: A highly capable language model locally on your phone,'' arXiv:2404.14219, 2024, doi:10.48550/arXiv.2404.14219.
+
+\bibitem{ding2021fewnerd}
+N.~Ding, G.~Xu, Y.~Chen, X.~Wang, X.~Han, P.~Xie, H.~Zheng, and Z.~Liu, ``Few-NERD: A few-shot named entity recognition dataset,'' in \emph{Proc.\ 59th Annual Meeting of the Association for Computational Linguistics (ACL)}, 2021, pp.~3198--3213, doi:10.18653/v1/2021.acl-long.248.
+
+\bibitem{presidio}
+Microsoft, ``Presidio: Data protection and de-identification SDK,'' open-source software, \url{https://github.com/microsoft/presidio}, accessed December 2026.
+
+\bibitem{yue2021santext}
+X.~Yue, M.~Du, T.~Wang, Y.~Li, H.~Sun, and S.~S.~M.~Chow, ``Differential privacy for text analytics via natural text sanitization,'' in \emph{Findings of the Association for Computational Linguistics: ACL-IJCNLP 2021}, 2021, pp.~3853--3866, doi:10.18653/v1/2021.findings-acl.337.
+
+\bibitem{chen2023custext}
+S.~Chen, F.~Mo, Y.~Wang, C.~Chen, J.-Y.~Nie, C.~Wang, and J.~Cui, ``A customized text sanitization mechanism with differential privacy,'' in \emph{Findings of the Association for Computational Linguistics: ACL 2023}, 2023, pp.~5747--5758, doi:10.18653/v1/2023.findings-acl.355.
+
+\bibitem{utpala2023dpprompt}
+S.~Utpala, S.~Hooker, and P.-Y.~Chen, ``Locally differentially private document generation using zero shot prompting,'' in \emph{Findings of the Association for Computational Linguistics: EMNLP 2023}, 2023, pp.~8442--8457, doi:10.18653/v1/2023.findings-emnlp.566.
+
+\end{thebibliography}
+\end{document}

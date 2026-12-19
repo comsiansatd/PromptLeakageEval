@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Stage-3 encryption cost at LLaMA-3-8B embedding width on this host.}
+\label{tab:table7b_encryption_d4096}
+\begin{tabular}{lrr}
+\hline
+prompt tokens & AES-GCM ms, d=4096 (AES-NI) & AES-GCM ms, d=4096 (software AES) \\
+\hline
+32 & 0.06 & 2.03 \\
+64 & 0.09 & 4.12 \\
+128 & 0.29 & 8.24 \\
+256 & 0.57 & 16.43 \\
+512 & 1.13 & 32.84 \\
+1024 & 2.28 & 66.81 \\
+2048 & 5.09 & 136.56 \\
+\hline
+\end{tabular}
+\end{table}

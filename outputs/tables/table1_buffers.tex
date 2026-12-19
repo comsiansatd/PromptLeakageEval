@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Buffer residency on the native TEE path (as modelled by secure.Enclave and simulation.Env).}
+\label{tab:table1_buffers}
+\begin{tabular}{lrrr}
+\hline
+Buffer & Location & Lifetime & Readable by \\
+\hline
+Prompt x, mask m & sanitiser (normal world) & ≈ Stage 1-3 time & A\_kern \\
+Sanitised prompt x~ & sanitiser (normal world) & ≈ Stage 1-3 time & A\_kern \\
+Embeddings E & sanitiser (normal world) & until Stage 3 & A\_kern \\
+Ciphertext E* & shared buffer & transfer only & all (ciphertext only) \\
+Activations, logits & secure heap & generation & none in scope \\
+KV cache, n ≤ 512 & secure heap & generation & none in scope \\
+KV pages, n > 512 & normal world, AES-GCM & generation & all (ciphertext + access pattern) \\
+Output y & host app (normal world) & application & A\_API, A\_mem \\
+\hline
+\end{tabular}
+\end{table}
