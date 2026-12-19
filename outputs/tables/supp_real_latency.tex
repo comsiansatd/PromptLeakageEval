@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Real model on the host CPU (2 threads), 40 English test prompts, 64 output tokens; mean $\pm$ SD over prompts. Isolation is not included.}
+\label{tab:supp_real_latency}
+\begin{tabular}{lr}
+\hline
+Quantity & Value \\
+\hline
+Natural per-token decode latency (ms) & 100.7 $\pm$ 13.6 \\
+Constant-time slot, 99th percentile (ms) & 125.6 \\
+Unprotected request, 64 output tokens (ms) & 9615.4 $\pm$ 4352.2 \\
+Detection and substitution (ms) & 15.1 $\pm$ 17.9 \\
+Embedding encryption and decryption (ms) & 2.4 $\pm$ 3.8 \\
+Constant-time padding (ms) & 1456.2 $\pm$ 824.3 \\
+Protected request (ms) & 11269.3 $\pm$ 4099.0 \\
+Total overhead (\%) & 17.2 \\
+Slot overruns (\%) & 4.2 \\
+Process memory with model (MiB) & 3285 \\
+\hline
+\end{tabular}
+\end{table}

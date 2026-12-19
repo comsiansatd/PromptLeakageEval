@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Real model Qwen2.5-7B-Instruct, entity-dependent questions on 500 English test prompts; restore = client replaces surrogates or numbered placeholders by the originals.}
+\label{tab:supp_real_q7B_n500_qa}
+\begin{tabular}{lr}
+\hline
+Condition & Entity QA accuracy (\%) \\
+\hline
+Unprotected & 98.8 $\pm$ 0.9 \\
+Our pipeline substitution & 15.2 $\pm$ 3.1 \\
+Our pipeline substitution + restore & 92.8 $\pm$ 2.3 \\
+InferDPT-style & 2.6 $\pm$ 1.4 \\
+InferDPT-style + restore & 23.2 $\pm$ 3.8 \\
+Redaction & 7.6 $\pm$ 2.3 \\
+Redaction + restore & 54.6 $\pm$ 4.4 \\
+\hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Entity QA answers of qa\_q7B\_run1 scored three ways; judge = Qwen/Qwen2.5-1.5B-Instruct, blind to the condition; tolerant placeholder restoration.}
+\label{tab:supp_real_judge_q7B_run1}
+\begin{tabular}{lrrrr}
+\hline
+Condition & Exact (\%) & Token F1 (\%) & Judge (\%) & Exact-judge agreement (\%) \\
+\hline
+Unprotected & 98.5 $\pm$ 1.8 & 87.0 $\pm$ 3.8 & 78.0 $\pm$ 6.2 & 76.5 \\
+Our pipeline substitution & 14.0 $\pm$ 4.8 & 9.1 $\pm$ 3.6 & 7.5 $\pm$ 3.8 & 91.5 \\
+Our pipeline substitution + restore & 92.0 $\pm$ 3.5 & 83.6 $\pm$ 4.3 & 74.5 $\pm$ 6.3 & 82.5 \\
+InferDPT-style & 3.0 $\pm$ 2.2 & 0.4 $\pm$ 0.5 & 1.5 $\pm$ 1.5 & 97.5 \\
+InferDPT-style + restore & 19.0 $\pm$ 5.0 & 19.1 $\pm$ 4.9 & 16.5 $\pm$ 5.0 & 96.5 \\
+Redaction & 6.5 $\pm$ 3.2 & 8.5 $\pm$ 3.4 & 5.0 $\pm$ 3.2 & 98.5 \\
+Redaction + restore & 56.0 $\pm$ 6.5 & 47.9 $\pm$ 6.1 & 37.0 $\pm$ 6.8 & 81.0 \\
+\hline
+\end{tabular}
+\end{table}

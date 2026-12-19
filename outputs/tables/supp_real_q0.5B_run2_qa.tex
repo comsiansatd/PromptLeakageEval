@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Real model, entity-dependent questions on 200 English test prompts; restore = client replaces surrogates, or placeholders in any bracket, case, or spacing, by the originals.}
+\label{tab:supp_real_q0.5B_run2_qa}
+\begin{tabular}{lr}
+\hline
+Condition & Entity QA accuracy (\%) \\
+\hline
+Unprotected & 91.0 $\pm$ 4.2 \\
+Our pipeline substitution & 17.5 $\pm$ 5.0 \\
+Our pipeline substitution + restore & 81.0 $\pm$ 5.5 \\
+InferDPT-style & 3.0 $\pm$ 2.2 \\
+InferDPT-style + restore & 11.0 $\pm$ 4.3 \\
+Redaction & 6.0 $\pm$ 3.2 \\
+Redaction + restore & 41.0 $\pm$ 6.8 \\
+\hline
+\end{tabular}
+\end{table}

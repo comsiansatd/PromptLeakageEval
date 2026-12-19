@@ -1,0 +1,5 @@
+Quantity,Value (%),Tokens
+Recall on person tokens,60.3 ± 2.2,2747
+Recall on location tokens,61.1 ± 1.8,3539
+Flag rate on unannotated tokens,5.3 ± 0.3,58850
+Flagged tokens that are persons or locations,32.4 ± 1.6,11793
