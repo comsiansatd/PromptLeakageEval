@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying paper."
+title: "Reproduction package: Evaluating Differential Privacy and Trusted Execution against Prompt Leakage in Local Large Language Model Inference"
+version: 0.1.0
+license: MIT
+authors:
+  - family-names: Alsemmeari
+    given-names: Rayan A.
+    affiliation: "Faculty of Computing and Information Technology, King Abdulaziz University"
+  - family-names: Bakhsh
+    given-names: Sheikh Tahir
+    email: sbakhsh@cardiffmet.ac.uk
+    affiliation: "Cardiff School of Technologies, Cardiff Metropolitan University"
+  - family-names: Jhanjhi
+    given-names: Noor Zaman
+    affiliation: "Faculty of Engineering and Technology, Sunway University"
+  - family-names: Humayun
+    given-names: Mamoona
+    affiliation: "School of Science and Technology, Nottingham Trent University"
+preferred-citation:
+  type: article
+  title: "Evaluating Differential Privacy and Trusted Execution against Prompt Leakage in Local Large Language Model Inference"
+  authors:
+    - family-names: Alsemmeari
+      given-names: Rayan A.
+    - family-names: Bakhsh
+      given-names: Sheikh Tahir
+    - family-names: Jhanjhi
+      given-names: Noor Zaman
+    - family-names: Humayun
+      given-names: Mamoona
+  year: 2026
+  notes: "Manuscript under journal submission"

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+data/env.pkl
+outputs/logs/raw_results.pkl
+*.egg-info/
+.venv/

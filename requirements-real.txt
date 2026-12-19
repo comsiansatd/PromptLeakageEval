@@ -1,0 +1,10 @@
+# extra packages for experiments/real_llm.py and experiments/detector_real.py
+torch>=2.2
+transformers>=4.45
+datasets>=2.18
+psutil>=5.9
+# optional, only for experiments/tab_detectors.py (real-text detector comparison on TAB)
+# install in a separate environment: gliner pins an older transformers
+# presidio-analyzer>=2.2
+# spacy en_core_web_sm 3.8
+# gliner>=0.2.30   (pip install --no-deps gliner, then its small dependencies)
