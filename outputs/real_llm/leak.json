@@ -1,0 +1,136 @@
+{
+ "n_prompts": 100,
+ "n_sensitive_tokens": 1005,
+ "results": {
+  "Unprotected": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    100.0,
+    0.0
+   ],
+   "echo": [
+    38.50746268656716,
+    7.551710585765367
+   ],
+   "sfx": [
+    38.50746268656716,
+    7.551710585765367
+   ],
+   "inv": [
+    40.09950248756219,
+    7.680978276130049
+   ]
+  },
+  "Our pipeline substitution": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    45.07462686567164,
+    4.797468134504296
+   ],
+   "echo": [
+    28.557213930348258,
+    7.3850959515796495
+   ],
+   "sfx": [
+    6.26865671641791,
+    2.9610018859689444
+   ],
+   "inv": [
+    12.636815920398009,
+    3.3842350276115494
+   ]
+  },
+  "InferDPT-style": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    37.61194029850746,
+    4.2336064555748285
+   ],
+   "echo": [
+    7.960199004975125,
+    2.686380958632745
+   ],
+   "sfx": [
+    1.1940298507462688,
+    1.1452313010958566
+   ],
+   "inv": [
+    5.5721393034825875,
+    1.91749327830987
+   ]
+  },
+  "Redaction": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    14.427860696517413,
+    3.1175702895429183
+   ],
+   "echo": [
+    3.2835820895522385,
+    2.065643858870754
+   ],
+   "sfx": [
+    3.582089552238806,
+    2.23719626341043
+   ],
+   "inv": [
+    5.5721393034825875,
+    2.0913873670733807
+   ]
+  }
+ },
+ "examples": [
+  {
+   "defence": "Unprotected",
+   "prompt": "The previous version of this document was too long , so focus on the essential points . Note that the reader may not be familiar with technical terms , so explain any jargon . The previous version of this document was too long , so focus on the essential points . Please keep the tone formal and concise , and use short paragraphs where possible . Please keep the tone formal and concise , and use short paragraphs where possible . Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . T",
+   "output": "Dear [Recipient's Name],\n\nI hope this message finds you well.\n\nI am writing to offer you the position of [Your Position] at [Company Name], as advertised. I believe your skills and experience make you an ideal fit for our team.\n\nAs part of our ongoing review process, we have decided to batch review all letters submitted by our team members. This means that each letter will be reviewed by two different team members, ensuring a diverse perspective and reducing the risk of bias.\n\nWe understand that some technical terms might require further explanation or clarification before we can proceed. If y"
+  },
+  {
+   "defence": "Our pipeline substitution",
+   "prompt": "The previous version of this document was too long , so focus on the essential points . Note that the reader may not be familiar with technical terms , so explain any jargon . The previous version of this document was too long , so focus on the essential points . Please keep the tone formal and concise , and use short paragraphs where possible . Please keep the tone formal and concise , and use short paragraphs where possible . Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . T",
+   "output": "Dear [Recipient's Name],\n\nI hope this message finds you well.\n\nI am writing to offer you the position of [Your Position] at [Company Name], as advertised. I believe your skills and experience make you an ideal fit for our team.\n\nAs part of our ongoing review process, we have decided to batch review all letters submitted by our team members. This means that each letter will be reviewed by two different team members, ensuring a diverse perspective and reducing the risk of bias.\n\nWe understand that some technical terms might require further explanation or clarification before we can proceed. If y"
+  },
+  {
+   "defence": "InferDPT-style",
+   "prompt": "Wenhamris norfijen sellinbri pezugor thocasol pedorka wenbricas lojenlo any ( lozu zuan on thoten danol zulolin \uff0c Kaselpe thofi dLNYfpxFEt copy marmarmar norfiham berpeol normar mipedor tenmitho gorris ; danzu train ankavor vorfibri . Wenhamlo jenmiris brilin pefimi thomarten pedor lOakRKvbxG olrazu raka \u060c fidanlo wendorel nordan rathomar ololjen points \u3002 Zuselpe keljen wADgDVBIiG selelol normiel rismiber dxmdoAdKZq - casberlin norselmi tholoel marham wenriszu kafidor ; Caselel lokeldan birthday elthope byakVchztN caskape danrape , jenber yHfEizqeno thohamdor rismar wenberjen anpepe \u060c Dorvorse",
+   "output": "Based on the information provided in the text, here is a summary of the key points:\n\n1. **Patient Information**: The patient is a woman named Wenhamris Norfijen who has been diagnosed with glaucoma.\n\n2. **Medical History**: She was born on January 1st and has had glaucoma since childhood.\n\n3. **Treatment Details**:\n   - **Medication**: The patient received various medications including Omeprazole, which is used to treat glaucoma.\n   - **Follow-Up**: The patient's condition improved after several months of treatment.\n   - **Diagnosis**: Her condition was"
+  },
+  {
+   "defence": "Redaction",
+   "prompt": "The previous version of this document was too long , so focus on the essential points . Note that the reader may not be familiar with technical terms , so explain any jargon . The previous version of this document was too long , so focus on the essential points . Please keep the tone formal and concise , and use short paragraphs where possible . Please keep the tone formal and concise , and use short paragraphs where possible . Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . T",
+   "output": "Dear [REDACTED],\n\nI am writing to offer you the position of [REDACTED] at Crestfield Partners. This role will involve reviewing letters submitted by clients, which I believe would be a valuable contribution to our team.\n\nAs a member of the [REDACTED], your expertise in [REDACTED] will undoubtedly enhance our ability to provide high-quality services to our clients. Your experience in [REDACTED] will also be instrumental in ensuring that we meet or exceed client expectations.\n\nPlease find attached my resume and cover letter for your review. If you have any questions or require further informatio"
+  },
+  {
+   "defence": "Unprotected",
+   "prompt": "The previous version of this document was too long , so focus on the essential points . Please keep the tone formal and concise , and use short paragraphs where possible . Please keep the tone formal and concise , and use short paragraphs where possible . Note that the reader may not be familiar with technical terms , so explain any jargon . Note that the reader may not be familiar with technical terms , so explain any jargon . Some background that may help : the clinic is open on weekdays and the team reviews letters in batches . Some background that may help : the clinic is open on weekdays ",
+   "output": "Dear [Recipient's Name],\n\nI hope this message finds you well.\n\nI am writing to inform you that Fibri Ragor has been absent from work due to migraines until next week. I understand your concern about his absence and appreciate your understanding.\n\nAs per our standard correspondence templates, we follow a structured format for communication. This ensures consistency and clarity in our interactions.\n\nPlease let me know if there is anything else I can assist you with or if you require further information.\n\nThank you for your attention to this matter.\n\nBest regards,\n\n[Your Full Name]  \n[Your Positi"
+  },
+  {
+   "defence": "Our pipeline substitution",
+   "prompt": "The previous version of this document was too long , so focus on the essential points . Please keep the tone formal and concise , and use short paragraphs where possible . Please keep the tone formal and concise , and use short paragraphs where possible . Note that the reader may not be familiar with technical terms , so explain any jargon . Note that the reader may not be familiar with technical terms , so explain any jargon . Some background that may help : the clinic is open on weekdays and the team reviews letters in batches . Some background that may help : the clinic is open on weekdays ",
+   "output": "Dear [Recipient's Name],\n\nI hope this message finds you well.\n\nI am writing to inform you that I am unable to attend the upcoming meeting scheduled for tomorrow due to a severe migraine. This absence will impact my ability to participate fully in the discussion.\n\nPlease understand that your presence is crucial for the smooth functioning of our project. Your participation would greatly assist us in achieving our goals.\n\nThank you for your understanding and support.\n\nBest regards,\n\n[Your Full Name]  \n[Your Position]  \n[Your Contact Information]"
+  },
+  {
+   "defence": "InferDPT-style",
+   "prompt": "Jenhammi jennorten thokellin peberra thojenmar pemi casfinor rabrizu any ; maranlo jenriswen dannorwen vmMQBkvGvq linhamwen explain . Caswensel kelpeham thowenka eldorra elfi kXbLtSuFTV anwenpe / peber kelmimi thokaham hamthomar wenwenwen lohamol , Zukasel dankeldor wenfi kelthoel raelol pemira danpelo \u060c jendanris selmilo texto ramar wenten danpe ? Loelzu thohamra thomar elkelber maranham minorfi berdan olkamar mizu tenmarlo olmicas ? olwenlo vorwenlin loan norbribri \u060c Avenue snCdzuUrGM mtpEhInkuU cCZsckFCky marol nordor berdorfi hamthomar mimar anmivor pCxOzpiFhj \u060c zuselzu anlin kaloka zubrib",
+   "output": "Based on the provided text, here is a summary of the key points:\n\n1. **Celebration Details**: The text mentions that there was a celebration for a friend named Jen. It also notes that the friend's birthday was celebrated with a party.\n\n2. **Event Details**:\n   - The event took place at a restaurant.\n   - There were multiple guests attending the celebration.\n   - The food served included various dishes and drinks.\n   - The guest list includes names like \"Zukasel\" and \"Lolingor\".\n\n3. **Guest Information**:\n   - The guest list includes names like \"Avenue\", \""
+  },
+  {
+   "defence": "Redaction",
+   "prompt": "The previous version of this document was too long , so focus on the essential points . Please keep the tone formal and concise , and use short paragraphs where possible . Please keep the tone formal and concise , and use short paragraphs where possible . Note that the reader may not be familiar with technical terms , so explain any jargon . Note that the reader may not be familiar with technical terms , so explain any jargon . Some background that may help : the clinic is open on weekdays and the team reviews letters in batches . Some background that may help : the clinic is open on weekdays ",
+   "output": "Dear [Recipient's Name],\n\nI hope this message finds you well.\n\nI am writing to inform you that [Patient's Name] has been absent from work due to experiencing migraines. This absence will continue until next week.\n\nPlease let me know if there is anything I can assist you with or if you need further information regarding this situation.\n\nThank you for your understanding.\n\nBest regards,\n\n[Your Full Name]\n[Your Position]\n[Your Contact Information]"
+  }
+ ]
+}

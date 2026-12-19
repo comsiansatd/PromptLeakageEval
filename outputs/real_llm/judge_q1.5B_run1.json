@@ -1,0 +1,113 @@
+{
+ "source": "qa_q1.5B_run1",
+ "judge_model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "n_prompts": 100,
+ "results": {
+  "Unprotected": {
+   "exact": [
+    93.0,
+    4.999999999999999
+   ],
+   "token_f1": [
+    83.06984126984126,
+    6.1572222222222255
+   ],
+   "judge": [
+    77.0,
+    8.499999999999996
+   ],
+   "agreement_exact_judge": 76.0
+  },
+  "Our pipeline substitution": {
+   "exact": [
+    20.0,
+    8.000000000000002
+   ],
+   "token_f1": [
+    14.75,
+    6.75
+   ],
+   "judge": [
+    12.0,
+    6.5
+   ],
+   "agreement_exact_judge": 92.0
+  },
+  "Our pipeline substitution + restore": {
+   "exact": [
+    79.0,
+    8.000000000000002
+   ],
+   "token_f1": [
+    74.4047619047619,
+    7.423363095238095
+   ],
+   "judge": [
+    69.0,
+    9.000000000000002
+   ],
+   "agreement_exact_judge": 88.0
+  },
+  "InferDPT-style": {
+   "exact": [
+    2.0,
+    2.5
+   ],
+   "token_f1": [
+    0.3333333333333333,
+    0.5
+   ],
+   "judge": [
+    0.0,
+    0.0
+   ],
+   "agreement_exact_judge": 98.0
+  },
+  "InferDPT-style + restore": {
+   "exact": [
+    15.0,
+    7.000000000000001
+   ],
+   "token_f1": [
+    14.666666666666666,
+    6.67083333333333
+   ],
+   "judge": [
+    13.0,
+    6.5
+   ],
+   "agreement_exact_judge": 98.0
+  },
+  "Redaction": {
+   "exact": [
+    13.0,
+    6.5
+   ],
+   "token_f1": [
+    14.000000000000002,
+    6.999999999999999
+   ],
+   "judge": [
+    12.0,
+    6.5
+   ],
+   "agreement_exact_judge": 99.0
+  },
+  "Redaction + restore": {
+   "exact": [
+    44.0,
+    10.0
+   ],
+   "token_f1": [
+    39.55555555555556,
+    8.932638888888889
+   ],
+   "judge": [
+    36.0,
+    9.5
+   ],
+   "agreement_exact_judge": 92.0
+  }
+ },
+ "note": "Redaction + restore re-judged after tolerant placeholder restoration"
+}

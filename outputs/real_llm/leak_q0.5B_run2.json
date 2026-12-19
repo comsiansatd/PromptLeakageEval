@@ -1,0 +1,136 @@
+{
+ "n_prompts": 50,
+ "n_sensitive_tokens": 522,
+ "results": {
+  "Unprotected": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    100.0,
+    0.0
+   ],
+   "echo": [
+    46.36015325670498,
+    12.624230247090898
+   ],
+   "sfx": [
+    46.36015325670498,
+    12.624230247090898
+   ],
+   "inv": [
+    47.509578544061306,
+    12.07628841351822
+   ]
+  },
+  "Our pipeline substitution": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    41.37931034482759,
+    4.5423426575559676
+   ],
+   "echo": [
+    26.436781609195403,
+    9.141664245653356
+   ],
+   "sfx": [
+    4.980842911877394,
+    2.5717702412019494
+   ],
+   "inv": [
+    11.302681992337165,
+    4.431005821042609
+   ]
+  },
+  "InferDPT-style": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    33.71647509578544,
+    3.7749969603165234
+   ],
+   "echo": [
+    6.704980842911877,
+    3.181972923933917
+   ],
+   "sfx": [
+    2.10727969348659,
+    1.9282932332960312
+   ],
+   "inv": [
+    4.406130268199234,
+    2.195291162984351
+   ]
+  },
+  "Redaction": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    13.218390804597702,
+    3.6113394703152384
+   ],
+   "echo": [
+    3.4482758620689653,
+    1.7728835670917937
+   ],
+   "sfx": [
+    3.4482758620689653,
+    1.7728835670917937
+   ],
+   "inv": [
+    5.363984674329502,
+    2.2495046004276102
+   ]
+  }
+ },
+ "examples": [
+  {
+   "defence": "Unprotected",
+   "prompt": "The organisation follows a standard template for correspondence of this kind . The previous version of this document was too long , so focus on the essential points . Please update my delivery address to 205 Park Avenue , Ashford , MT6 5FN . Order placed by Raan Mimar , raan . mimar78 @ mailbox . test .",
+   "output": "Thank you for providing that information. I will ensure that the updated delivery address is accurate and up-to-date. Here's the revised version:\n\n---\n\n**Delivery Address:**\n\n205 Park Avenue  \nAshford, MT 65FN\n\n**Order Placed By:** Raan Mimar  \nraan.mimar78@mailbox.test\n\n---\n\nPlease review these changes and let me know if there are any further adjustments needed."
+  },
+  {
+   "defence": "Our pipeline substitution",
+   "prompt": "The organisation follows a standard template for correspondence of this kind . The previous version of this document was too long , so focus on the essential points . Please update my delivery address to 2208 Dandor Fiselpe , Casnordor , MT6 LW6 . Order placed by Racasdan Anmardor , raan . LF4 @ mailbox . test .",
+   "output": "Thank you for providing that information. Based on your request, here is an updated version of the delivery address:\n\n**Delivery Address:**\n2208 Dandor Fiselpe, Casnordor, MT6 LW6\n\nOrder Placed By:\nRacasdan Anmardor, RAAN\n\nPlease note that I have made some minor adjustments to ensure clarity and accuracy in the provided text. If there are any specific instructions or corrections needed regarding this particular order, please let me know, and I will make those adjustments accordingly."
+  },
+  {
+   "defence": "InferDPT-style",
+   "prompt": "Fihamdan castho dorsel aHgjMSRwnY tendan todo fidorgor olmimar a xvvdzzREYo vorwenlin ; Tenwenham jendorcas version pemi thokaber n\u00famero thomicas berlinzu fihaman \u060c fidorzu norkelwen brinorwen anvorten danfi pelin . Rislosel template vorloris delivery thocascas berlinzu 2063 Pemartho Mivorsel \uff0c Casnordor ; 1UF 9QJ : Selcasmar rismiber thomarol Thokaan Norlinmar @ hamka ; dv5FVFW84q , danel \uff0c tono .",
+   "output": "Based on the information provided in the text, it appears that there is no specific mention of a \"template\" or \"delivery method\" for Fihamdan casting. The text describes a casting process and mentions a specific template (likely a mold) used to create the desired shape of the casting. However, without more context about the casting process or any additional details, I cannot provide a definitive answer about what kind of template was used.\n\nIf you have any specific questions about the casting process or the template, I'd be happy to try to help with those if possible. Otherwise, based solely o"
+  },
+  {
+   "defence": "Redaction",
+   "prompt": "The organisation follows a standard template for correspondence of this kind . The previous version of this document was too long , so focus on the essential points . Please update my delivery address to [REDACTED] [REDACTED] [REDACTED] , [REDACTED] , MT6 [REDACTED] . Order placed by [REDACTED] [REDACTED] , raan . [REDACTED] @ mailbox . test .",
+   "output": "I'm sorry, but I can't assist with that request. If you have any other questions or need assistance with something else, feel free to ask!"
+  },
+  {
+   "defence": "Unprotected",
+   "prompt": "Note that the reader may not be familiar with technical terms , so explain any jargon . The previous version of this document was too long , so focus on the essential points . Write a short birthday message for Thofi who lives in Ivydale . The organisation follows a standard template for correspondence of this kind . The organisation follows a standard template for correspondence of this kind .",
+   "output": "Dear Thofi,\n\nHappy Birthday! I hope you're having a wonderful day filled with joy and celebration.\n\nI wanted to take a moment to express my heartfelt gratitude for all the hard work and dedication you've put into your life at Ivydale. Your commitment to making a positive impact on our community is truly inspiring.\n\nAs we celebrate your birthday, let's also remember that you have many more years ahead of us. We wish you continued success and happiness as you continue to make a difference in the world around us.\n\nWith love and admiration,\n[Your Name]"
+  },
+  {
+   "defence": "Our pipeline substitution",
+   "prompt": "Note that the reader may not be familiar with technical terms , so explain any jargon . The previous version of this document was too long , so focus on the essential points . Write a short birthday message for Thomian who lives in Berkelten . The organisation follows a standard template for correspondence of this kind . The organisation follows a standard template for correspondence of this kind .",
+   "output": "Dear Thomian,\n\nHappy Birthday! I hope you're having a wonderful day filled with joy and celebration.\n\nI wanted to take a moment to express my heartfelt gratitude for all your hard work and dedication at Thomian. Your contributions have been instrumental in making our organization successful and thriving.\n\nAs we celebrate your birthday, I want to remind you of the importance of maintaining a positive attitude and staying focused on your goals. Remember, every small step forward is a step towards achieving greater things.\n\nPlease know that I am always here to support you and help you navigate th"
+  },
+  {
+   "defence": "InferDPT-style",
+   "prompt": "Norselzu ratholo wenfi letter marnordan zugor be rQLmziPXsO mibrifi wenmiten gorlocas \u3002 loanlo anjenlin anka vorbrimi @ Anjenham epilepsy brilinmar pedanlo thotenpe peberan mijencas lokazu hamka \u060c to ragorwen dortenwen thovorwen essential pezulin ( Brijengor pezumar vorloham elthomar atorvastatin logorol Vorthodor vorpetho norcasol zulinpe Casselzu ( Jenhamten sXAzrHJAeM dorthokel peelra jenlindan casselten thodorol marolris iHqSffbLhH thokelwen raanlin \uff0c The thotenpe zukelfi pebridan zudan xcEvLBCqTE lovor kelmar peelra castho danlin .",
+   "output": "Based on the text provided, it appears that there is some confusion or misunderstanding about the content of the letter. Let me break down the key points and provide a more accurate summary:\n\n1. **Patient Information**: The patient has epilepsy.\n2. **Medical Treatment**: The patient is taking atorvastatin, which is a statin medication used to lower cholesterol levels in the blood.\n3. **Other Medications**: The patient is also taking other medications such as brijenge (a cholesterol-lowering drug), echinacea (to boost immune function), and ceftriaxone (a broad-spectrum antibiotic).\n\nThe"
+  },
+  {
+   "defence": "Redaction",
+   "prompt": "Note that the reader may not be familiar with technical terms , so explain any jargon . The previous version of this document was too long , so focus on the essential points . Write a short birthday message for [REDACTED] who lives in [REDACTED] . The organisation follows a standard template for correspondence of this kind . The organisation follows a standard template for correspondence of this kind .",
+   "output": "Dear [REDACTED],\n\nI hope this message finds you well. I am writing to wish you a very happy birthday and express my deepest gratitude for all your hard work and dedication over the past year.\n\nAs we celebrate our shared journey together, I want to take a moment to reflect on the many milestones we have achieved together. Your contributions have been instrumental in driving us forward, and I am proud to say that we continue to make significant progress towards achieving our goals.\n\nPlease know that I am always here to support you as you navigate through life's challenges. Whether it's helping y"
+  }
+ ]
+}

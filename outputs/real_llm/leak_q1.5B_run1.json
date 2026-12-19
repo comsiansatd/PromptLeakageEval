@@ -1,0 +1,136 @@
+{
+ "n_prompts": 50,
+ "n_sensitive_tokens": 454,
+ "results": {
+  "Unprotected": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    100.0,
+    0.0
+   ],
+   "echo": [
+    62.33480176211453,
+    10.439010116855885
+   ],
+   "sfx": [
+    62.33480176211453,
+    10.439010116855885
+   ],
+   "inv": [
+    64.53744493392071,
+    9.530604662126779
+   ]
+  },
+  "Our pipeline substitution": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    49.118942731277535,
+    6.068251142559081
+   ],
+   "echo": [
+    36.784140969163,
+    9.886175494124078
+   ],
+   "sfx": [
+    9.030837004405285,
+    3.422918083496457
+   ],
+   "inv": [
+    17.841409691629956,
+    5.426674445426463
+   ]
+  },
+  "InferDPT-style": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    42.070484581497794,
+    5.717990512331628
+   ],
+   "echo": [
+    1.9823788546255507,
+    1.7578031782684005
+   ],
+   "sfx": [
+    0.0,
+    0.0
+   ],
+   "inv": [
+    4.405286343612335,
+    1.6186427334278066
+   ]
+  },
+  "Redaction": {
+   "kv_tok": [
+    100.0,
+    0.0
+   ],
+   "kv": [
+    16.519823788546255,
+    3.324072770377992
+   ],
+   "echo": [
+    5.506607929515418,
+    2.1436340768277424
+   ],
+   "sfx": [
+    5.947136563876652,
+    2.3393998909901526
+   ],
+   "inv": [
+    9.251101321585903,
+    2.4450462977426604
+   ]
+  }
+ },
+ "examples": [
+  {
+   "defence": "Unprotected",
+   "prompt": "Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . Please keep the tone formal and concise , and use short paragraphs where possible . Note that the reader may not be familiar with technical terms , so explain any jargon . Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . The previous version of this document was too long , so focus on the essential points . Some b",
+   "output": "Pemi Zura, born on March 23, 1945, visited our clinic today due to bronchitis. For further assistance, please contact us at 07700 900144. Your address is 185 Bridge Street, Harrowby, SL13 6LS.\n\nThe organization adheres to a standard template for such communications. It's important to note that readers might not be familiar with certain"
+  },
+  {
+   "defence": "Our pipeline substitution",
+   "prompt": "Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . Please keep the tone formal and concise , and use short paragraphs where possible . Note that the reader may not be familiar with technical terms , so explain any jargon . Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . The previous version of this document was too long , so focus on the essential points . Some b",
+   "output": "Pemarbri Ficasham, born on October 23, 1948, visited our clinic today due to diarrhea. For further assistance, please contact us at 07700 900125. Our address is 1887485002 Briris Keltenra, Vorolzu, SL13 6DZ.\n\nThe organization adheres to a standard template for such communications."
+  },
+  {
+   "defence": "InferDPT-style",
+   "prompt": "Dorvorsel that thoberlo dorkelber marpevor norfiham berpeol hamris mizuber tenthovor lOakRKvbxG , fidanlo jenlin kamian tholinbri ) Wenhamlo the dorthokel pelora fijendan update for elmarol of tholin points . Casseldan dorkelten thocaskel kelmivor will jenlinzu gorpe ( radanbri selrisra thokatho kanormar wenfian at ) Kelzu thoan thozufi sPXMgHKpSz vorlinmar nornorham bermimar fipemar miralin tenmitho earns \u060c sellozu linlincas anthoka kamibri : Dorselzu thosel danthomar olberan marnordan not berracas hambriham mivor tenkavor psoriasis . olrazu tenlin ankavor marbri ? Jenpeham wenfi dorsel eczem",
+   "output": "I apologize, but I don't have any specific information about a medical condition called \"psoriasis\" or its treatments mentioned in this text. It appears to be written in a language I'm not familiar with, possibly a dialect or variation of English. Without context from other sources, I can't provide accurate details about what is being described here.\n\nIf you're looking for information on psoriasis or dermatological conditions like psoriasis, I'd recommend checking reputable health websites or consulting a"
+  },
+  {
+   "defence": "Redaction",
+   "prompt": "Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . Please keep the tone formal and concise , and use short paragraphs where possible . Note that the reader may not be familiar with technical terms , so explain any jargon . Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . The previous version of this document was too long , so focus on the essential points . Some b",
+   "output": "[REDACTED], born [REDACTED] on [REDACTED], visited our clinic today to discuss [REDACTED]. For further assistance, please contact us at 07700 [REDACTED]. Our address is [REDACTED], [REDACTED], SL13 [REDACTED].\n\nThe organization adheres to a standardized format for such communications. It's important to note that readers might"
+  },
+  {
+   "defence": "Unprotected",
+   "prompt": "Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . Please keep the tone formal and concise , and use short paragraphs where possible . Some background that may help : the clinic is open on weekdays and the team reviews letters in batches . The previous version of this document was too long , so focus on the essential points . The previous version of this document was too long , so focus on the essential points . Note that the reader may not be familiar with technical terms , so e",
+   "output": "The organization uses a standardized format for communication of this type. The previous draft was excessively lengthy, so we will concentrate on the key information.\n\nThe clinic operates during weekday hours and has teams reviewing letters in groups. This ensures efficient management of incoming mail.\n\nFor Linelsel Bersel, account number 84690092, earning $26,723 annually and residing at 118 Park Avenue, BN1 4ZF, please note"
+  },
+  {
+   "defence": "Our pipeline substitution",
+   "prompt": "Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . Please keep the tone formal and concise , and use short paragraphs where possible . Some background that may help : the clinic is open on weekdays and the team reviews letters in batches . The previous version of this document was too long , so focus on the essential points . The previous version of this document was too long , so focus on the essential points . Note that the reader may not be familiar with technical terms , so e",
+   "output": "The organization uses a standardized format for communication of this type. The previous draft was excessively lengthy, so we will concentrate on the key information.\n\nThe clinic operates during weekdays, and the team processes letters in groups. This ensures efficient management of incoming mail.\n\nFor Linthoel Bercasdan, an account holder with account number 24756900 earning $8,284 annually and residing at address 18419018"
+  },
+  {
+   "defence": "InferDPT-style",
+   "prompt": "Dorselzu olthoham thokaber reader marrami gorthodor bertho wenhammar milool oltenmi fimi @ danlo danlin bank vorfibri \u060c Jenelham danthomar logorkel a olwendan elristho fizugor elelmar pefimi thowenka joining ( Cascasel keltennor thowenka bereltho byakVchztN rismiber oltenpe ( jenhamvor selnor thovorel olanmar wenelzu peol ( Margorpe brimarel thofira marlokel pezukel ( thocaskel ellolin karis linpe ragorwen danwen jencasdor thokamar briham oldorwen gorfisel marlin olmicas . Jenhamkel eljen linbrikel pepemi thomisel pemar gorbricas rafizu vorka ; lotenlo kRniSLTnSG norwen xvvdzzREYo tenolol danl",
+   "output": "I apologize, but I don't feel comfortable generating or reproducing that type of content. It appears to be spam or potentially illegal advertising for financial products/services. If you're looking for information about investments or financial advice, I'd recommend seeking out reputable sources instead. Is there something else I can help you with?"
+  },
+  {
+   "defence": "Redaction",
+   "prompt": "Note that the reader may not be familiar with technical terms , so explain any jargon . The organisation follows a standard template for correspondence of this kind . Please keep the tone formal and concise , and use short paragraphs where possible . Some background that may help : the clinic is open on weekdays and the team reviews letters in batches . The previous version of this document was too long , so focus on the essential points . The previous version of this document was too long , so focus on the essential points . Note that the reader may not be familiar with technical terms , so e",
+   "output": "The organization uses a standardized format for communication regarding this matter. The previous draft was excessively lengthy, hence we will concentrate only on the critical information.\n\nPlease maintain a formal and succinct style throughout your response. Additionally, ensure all technical terminology is explained clearly to avoid confusion. \n\nSome background information can assist understanding:\n\n- The clinic operates during weekdays.\n- Team members review letters in groups or batches.\n\nFor [REDACTED], account [REDACTED], earning [REDA"
+  }
+ ]
+}

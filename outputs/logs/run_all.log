@@ -1,0 +1,21 @@
+09:49:52 crypto self-test: True
+09:49:56 loaded vocab/detector cache
+09:49:57 test prompts: en=2461, es=304, de=265, zh=269, ar=286
+09:50:01 KL monitor: detection 0.118, FP 0.020, drift detection 0.093
+09:50:11 Table 5: reconstruction per attack and defence
+09:51:33 Table 3: flagged tokens per prompt
+09:51:48 Table 6: utility (proxy tasks)
+09:51:48 Table 9: multilingual
+09:52:11 Table 7 / Figs 3-4: latency on this host
+09:52:19 constant-time slot (p99) = 21.67 ms
+09:52:30 n=   32  unprot=1237 ms  enc=0.12  enc_sw=0.75  evict=0.5
+09:52:38 n=   64  unprot=1196 ms  enc=0.14  enc_sw=1.58  evict=0.5
+09:52:45 n=  128  unprot=1309 ms  enc=0.23  enc_sw=2.90  evict=0.7
+09:52:54 n=  256  unprot=1419 ms  enc=0.27  enc_sw=6.03  evict=0.5
+09:53:05 n=  512  unprot=1795 ms  enc=0.58  enc_sw=10.35  evict=7.8
+09:53:25 n= 1024  unprot=2980 ms  enc=1.32  enc_sw=23.47  evict=13.1
+09:53:59 n= 2048  unprot=6270 ms  enc=3.06  enc_sw=47.15  evict=14.8
+09:54:00 Table 8: ablation
+09:55:01 Fig 5: adaptive querying
+10:08:06 Figs 6-7: epsilon sweep
+10:08:58 done in 19.1 min

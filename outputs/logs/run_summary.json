@@ -1,0 +1,74 @@
+{
+ "monitor": {
+  "threshold_h": 14.483678687454255,
+  "false_positive": 0.02,
+  "detection": 0.118,
+  "detection_drift": 0.093
+ },
+ "detector": {
+  "en": [
+   0.8754605747973471,
+   0.9911012235817576
+  ],
+  "es": [
+   0.9180871212121212,
+   0.8126571668063705
+  ],
+  "de": [
+   0.9367436743674368,
+   0.12938763105910955
+  ],
+  "zh": [
+   0.6418776371308017,
+   0.9008142116950407
+  ],
+  "ar": [
+   0.7200402819738168,
+   0.067354340351373
+  ]
+ },
+ "n_eval_per_seed": 600,
+ "seeds": [
+  42,
+  137,
+  271,
+  314,
+  1729
+ ],
+ "runtime_min": 40.418766951560976,
+ "sim_params": {
+  "echo_rate": 0.8,
+  "inversion_rate": 0.85,
+  "kv_inversion_rate": 0.95,
+  "act_noise": 0.35,
+  "tee_only_window_catch": 0.2,
+  "timing_base_ms": 6.0,
+  "timing_noise_ms": 1.0,
+  "timing_hit_gain_ms": 1.5,
+  "timing_repeats": 4,
+  "timing_candidates": 64,
+  "rho_overrun": 0.01,
+  "dp_logit_delta": 1e-05,
+  "adapt_T": 16,
+  "monitor_detect": null
+ },
+ "hyper": {
+  "epsilon": 1.5,
+  "cell_size": 64,
+  "t_sch": 0.7,
+  "tau_sigma": 0.35,
+  "alpha": 0.7,
+  "beta": 0.3,
+  "l_frag": 24,
+  "lambda_co": 0.5,
+  "kl_tau0": 0.12,
+  "kl_ema": 0.05,
+  "monitor_window": 16,
+  "slot_percentile": 99.0,
+  "secure_heap_mb": 64,
+  "kv_bytes_per_token": 131072,
+  "max_new_tokens": 256,
+  "embed_dim": 64,
+  "transfer_dim": 4096
+ }
+}
