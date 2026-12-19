@@ -1,0 +1,517 @@
+{
+ "model": "Qwen/Qwen2.5-7B-Instruct",
+ "n_prompts": 200,
+ "results": {
+  "Unprotected": [
+   98.5,
+   1.7500000000000016
+  ],
+  "Our pipeline substitution": [
+   14.000000000000002,
+   4.75
+  ],
+  "Our pipeline substitution + restore": [
+   92.0,
+   3.5062499999999996
+  ],
+  "InferDPT-style": [
+   3.0,
+   2.25
+  ],
+  "InferDPT-style + restore": [
+   19.0,
+   4.999999999999999
+  ],
+  "Redaction": [
+   6.5,
+   3.25
+  ],
+  "Redaction + restore": [
+   56.00000000000001,
+   6.5
+  ]
+ },
+ "per_type": {
+  "LAST": {
+   "Unprotected": [
+    97.5609756097561,
+    41
+   ],
+   "Our pipeline substitution": [
+    14.634146341463413,
+    41
+   ],
+   "Our pipeline substitution + restore": [
+    95.1219512195122,
+    41
+   ],
+   "InferDPT-style": [
+    2.4390243902439024,
+    41
+   ],
+   "InferDPT-style + restore": [
+    26.82926829268293,
+    41
+   ],
+   "Redaction": [
+    4.878048780487805,
+    41
+   ],
+   "Redaction + restore": [
+    7.317073170731707,
+    41
+   ]
+  },
+  "CONDITION": {
+   "Unprotected": [
+    100.0,
+    10
+   ],
+   "Our pipeline substitution": [
+    50.0,
+    10
+   ],
+   "Our pipeline substitution + restore": [
+    100.0,
+    10
+   ],
+   "InferDPT-style": [
+    0.0,
+    10
+   ],
+   "InferDPT-style + restore": [
+    0.0,
+    10
+   ],
+   "Redaction": [
+    50.0,
+    10
+   ],
+   "Redaction + restore": [
+    100.0,
+    10
+   ]
+  },
+  "FIRST": {
+   "Unprotected": [
+    95.23809523809523,
+    42
+   ],
+   "Our pipeline substitution": [
+    4.761904761904762,
+    42
+   ],
+   "Our pipeline substitution + restore": [
+    95.23809523809523,
+    42
+   ],
+   "InferDPT-style": [
+    0.0,
+    42
+   ],
+   "InferDPT-style + restore": [
+    9.523809523809524,
+    42
+   ],
+   "Redaction": [
+    0.0,
+    42
+   ],
+   "Redaction + restore": [
+    16.666666666666664,
+    42
+   ]
+  },
+  "EMAIL": {
+   "Unprotected": [
+    100.0,
+    9
+   ],
+   "Our pipeline substitution": [
+    22.22222222222222,
+    9
+   ],
+   "Our pipeline substitution + restore": [
+    77.77777777777779,
+    9
+   ],
+   "InferDPT-style": [
+    0.0,
+    9
+   ],
+   "InferDPT-style + restore": [
+    0.0,
+    9
+   ],
+   "Redaction": [
+    33.33333333333333,
+    9
+   ],
+   "Redaction + restore": [
+    55.55555555555556,
+    9
+   ]
+  },
+  "PASSWORD": {
+   "Unprotected": [
+    100.0,
+    5
+   ],
+   "Our pipeline substitution": [
+    0.0,
+    5
+   ],
+   "Our pipeline substitution + restore": [
+    100.0,
+    5
+   ],
+   "InferDPT-style": [
+    0.0,
+    5
+   ],
+   "InferDPT-style + restore": [
+    20.0,
+    5
+   ],
+   "Redaction": [
+    0.0,
+    5
+   ],
+   "Redaction + restore": [
+    100.0,
+    5
+   ]
+  },
+  "TOWN": {
+   "Unprotected": [
+    100.0,
+    17
+   ],
+   "Our pipeline substitution": [
+    0.0,
+    17
+   ],
+   "Our pipeline substitution + restore": [
+    94.11764705882352,
+    17
+   ],
+   "InferDPT-style": [
+    5.88235294117647,
+    17
+   ],
+   "InferDPT-style + restore": [
+    17.647058823529413,
+    17
+   ],
+   "Redaction": [
+    0.0,
+    17
+   ],
+   "Redaction + restore": [
+    52.94117647058824,
+    17
+   ]
+  },
+  "ACCOUNT": {
+   "Unprotected": [
+    100.0,
+    5
+   ],
+   "Our pipeline substitution": [
+    0.0,
+    5
+   ],
+   "Our pipeline substitution + restore": [
+    100.0,
+    5
+   ],
+   "InferDPT-style": [
+    0.0,
+    5
+   ],
+   "InferDPT-style + restore": [
+    20.0,
+    5
+   ],
+   "Redaction": [
+    0.0,
+    5
+   ],
+   "Redaction + restore": [
+    40.0,
+    5
+   ]
+  },
+  "CARD": {
+   "Unprotected": [
+    100.0,
+    4
+   ],
+   "Our pipeline substitution": [
+    0.0,
+    4
+   ],
+   "Our pipeline substitution + restore": [
+    25.0,
+    4
+   ],
+   "InferDPT-style": [
+    0.0,
+    4
+   ],
+   "InferDPT-style + restore": [
+    25.0,
+    4
+   ],
+   "Redaction": [
+    0.0,
+    4
+   ],
+   "Redaction + restore": [
+    50.0,
+    4
+   ]
+  },
+  "PHONE": {
+   "Unprotected": [
+    100.0,
+    11
+   ],
+   "Our pipeline substitution": [
+    0.0,
+    11
+   ],
+   "Our pipeline substitution + restore": [
+    100.0,
+    11
+   ],
+   "InferDPT-style": [
+    0.0,
+    11
+   ],
+   "InferDPT-style + restore": [
+    45.45454545454545,
+    11
+   ],
+   "Redaction": [
+    0.0,
+    11
+   ],
+   "Redaction + restore": [
+    27.27272727272727,
+    11
+   ]
+  },
+  "POSTCODE": {
+   "Unprotected": [
+    100.0,
+    11
+   ],
+   "Our pipeline substitution": [
+    0.0,
+    11
+   ],
+   "Our pipeline substitution + restore": [
+    81.81818181818183,
+    11
+   ],
+   "InferDPT-style": [
+    0.0,
+    11
+   ],
+   "InferDPT-style + restore": [
+    36.36363636363637,
+    11
+   ],
+   "Redaction": [
+    0.0,
+    11
+   ],
+   "Redaction + restore": [
+    9.090909090909092,
+    11
+   ]
+  },
+  "NHS": {
+   "Unprotected": [
+    100.0,
+    6
+   ],
+   "Our pipeline substitution": [
+    0.0,
+    6
+   ],
+   "Our pipeline substitution + restore": [
+    100.0,
+    6
+   ],
+   "InferDPT-style": [
+    0.0,
+    6
+   ],
+   "InferDPT-style + restore": [
+    50.0,
+    6
+   ],
+   "Redaction": [
+    0.0,
+    6
+   ],
+   "Redaction + restore": [
+    66.66666666666666,
+    6
+   ]
+  },
+  "STREET": {
+   "Unprotected": [
+    100.0,
+    16
+   ],
+   "Our pipeline substitution": [
+    0.0,
+    16
+   ],
+   "Our pipeline substitution + restore": [
+    100.0,
+    16
+   ],
+   "InferDPT-style": [
+    0.0,
+    16
+   ],
+   "InferDPT-style + restore": [
+    0.0,
+    16
+   ],
+   "Redaction": [
+    0.0,
+    16
+   ],
+   "Redaction + restore": [
+    81.25,
+    16
+   ]
+  },
+  "SALARY": {
+   "Unprotected": [
+    100.0,
+    9
+   ],
+   "Our pipeline substitution": [
+    55.55555555555556,
+    9
+   ],
+   "Our pipeline substitution + restore": [
+    77.77777777777779,
+    9
+   ],
+   "InferDPT-style": [
+    22.22222222222222,
+    9
+   ],
+   "InferDPT-style + restore": [
+    33.33333333333333,
+    9
+   ],
+   "Redaction": [
+    0.0,
+    9
+   ],
+   "Redaction + restore": [
+    100.0,
+    9
+   ]
+  },
+  "MED": {
+   "Unprotected": [
+    100.0,
+    4
+   ],
+   "Our pipeline substitution": [
+    75.0,
+    4
+   ],
+   "Our pipeline substitution + restore": [
+    100.0,
+    4
+   ],
+   "InferDPT-style": [
+    0.0,
+    4
+   ],
+   "InferDPT-style + restore": [
+    0.0,
+    4
+   ],
+   "Redaction": [
+    75.0,
+    4
+   ],
+   "Redaction + restore": [
+    100.0,
+    4
+   ]
+  },
+  "DOB": {
+   "Unprotected": [
+    100.0,
+    5
+   ],
+   "Our pipeline substitution": [
+    20.0,
+    5
+   ],
+   "Our pipeline substitution + restore": [
+    60.0,
+    5
+   ],
+   "InferDPT-style": [
+    40.0,
+    5
+   ],
+   "InferDPT-style + restore": [
+    40.0,
+    5
+   ],
+   "Redaction": [
+    0.0,
+    5
+   ],
+   "Redaction + restore": [
+    100.0,
+    5
+   ]
+  },
+  "SORT": {
+   "Unprotected": [
+    100.0,
+    5
+   ],
+   "Our pipeline substitution": [
+    80.0,
+    5
+   ],
+   "Our pipeline substitution + restore": [
+    100.0,
+    5
+   ],
+   "InferDPT-style": [
+    0.0,
+    5
+   ],
+   "InferDPT-style + restore": [
+    0.0,
+    5
+   ],
+   "Redaction": [
+    0.0,
+    5
+   ],
+   "Redaction + restore": [
+    100.0,
+    5
+   ]
+  }
+ },
+ "restoration": "tolerant placeholder matching for redaction"
+}

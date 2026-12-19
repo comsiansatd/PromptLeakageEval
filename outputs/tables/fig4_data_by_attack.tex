@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Per-attack TRF1 (\%) of Our pipeline (native TEE model) and InferDPT-style at each attacker strength.}
+\label{tab:fig4_data_by_attack}
+\begin{tabular}{lrrrrrrr}
+\hline
+Defence / attacker & A-Sfx & A-Inv & A-KV & A-Act & A-Tim & A-Adapt & Mean \\
+\hline
+Our pipeline (native TEE model) / weak & 11.4 $\pm$ 0.7 & 37.1 $\pm$ 1.3 & 3.2 $\pm$ 0.3 & 3.2 $\pm$ 0.3 & 1.8 $\pm$ 0.3 & 48.0 $\pm$ 1.2 & 17.4 $\pm$ 0.6 \\
+Our pipeline (native TEE model) / default & 13.2 $\pm$ 0.8 & 43.8 $\pm$ 1.3 & 3.2 $\pm$ 0.3 & 3.2 $\pm$ 0.3 & 1.8 $\pm$ 0.2 & 48.1 $\pm$ 1.3 & 18.9 $\pm$ 0.6 \\
+Our pipeline (native TEE model) / strong & 14.2 $\pm$ 0.7 & 47.2 $\pm$ 1.4 & 3.2 $\pm$ 0.3 & 3.2 $\pm$ 0.3 & 1.7 $\pm$ 0.1 & 48.1 $\pm$ 1.2 & 19.6 $\pm$ 0.6 \\
+InferDPT-style / weak & 2.6 $\pm$ 0.4 & 30.4 $\pm$ 1.3 & 32.8 $\pm$ 1.4 & 38.4 $\pm$ 1.2 & 1.5 $\pm$ 0.1 & 40.0 $\pm$ 1.0 & 24.3 $\pm$ 0.9 \\
+InferDPT-style / default & 2.7 $\pm$ 0.3 & 35.1 $\pm$ 1.3 & 37.3 $\pm$ 1.0 & 38.5 $\pm$ 1.0 & 2.2 $\pm$ 0.2 & 40.7 $\pm$ 0.9 & 26.1 $\pm$ 0.7 \\
+InferDPT-style / strong & 2.6 $\pm$ 0.2 & 37.9 $\pm$ 1.0 & 38.6 $\pm$ 1.1 & 38.6 $\pm$ 1.1 & 2.1 $\pm$ 0.3 & 40.5 $\pm$ 1.2 & 26.7 $\pm$ 0.7 \\
+\hline
+\end{tabular}
+\end{table}

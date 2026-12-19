@@ -1,0 +1,12 @@
+{
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "n_prompts": 100,
+ "as_answered": [
+  13.0,
+  6.5
+ ],
+ "restored": [
+  65.0,
+  9.499999999999996
+ ]
+}

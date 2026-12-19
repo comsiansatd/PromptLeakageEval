@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{TRF1 (\%) with the package detector and with GLiNER PII as the detector (recall 96.1\%, precision 50.2\% on these 1834 prompts); mean $\pm$ 95\% CI (t) over 5 seeds, 600 prompts per seed.}
+\label{tab:supp_gliner_pipeline}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Detector & Defence & A-Sfx & A-Inv & A-KV & A-Act & A-Tim & A-Adapt & Mean \\
+\hline
+Package detector (default) & Our pipeline (native TEE model) & 13.2 $\pm$ 0.8 & 43.8 $\pm$ 1.3 & 3.2 $\pm$ 0.3 & 3.2 $\pm$ 0.3 & 1.8 $\pm$ 0.2 & 48.1 $\pm$ 1.3 & 18.9 $\pm$ 0.6 \\
+Package detector (default) & Redaction + TEE and slot & 16.1 $\pm$ 0.8 & 16.6 $\pm$ 0.9 & 3.2 $\pm$ 0.3 & 3.2 $\pm$ 0.3 & 3.2 $\pm$ 0.3 & 18.0 $\pm$ 1.0 & 10.0 $\pm$ 0.6 \\
+GLiNER PII (zero-shot) & Our pipeline (native TEE model) & 4.6 $\pm$ 1.3 & 37.1 $\pm$ 1.5 & 3.2 $\pm$ 0.3 & 3.2 $\pm$ 0.3 & 1.7 $\pm$ 0.4 & 40.5 $\pm$ 1.6 & 15.0 $\pm$ 0.8 \\
+GLiNER PII (zero-shot) & Redaction + TEE and slot & 7.2 $\pm$ 1.7 & 7.5 $\pm$ 1.7 & 3.2 $\pm$ 0.3 & 3.2 $\pm$ 0.3 & 3.2 $\pm$ 0.3 & 7.9 $\pm$ 1.9 & 5.4 $\pm$ 1.0 \\
+\hline
+\end{tabular}
+\end{table}

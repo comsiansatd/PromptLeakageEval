@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Six-attack mean TRF1 (\%) under a weaker and a stronger simulated attacker (600 prompts x 5 seeds). Spearman rank correlation of the defence ordering with the default: weak 0.967, strong 1.000. Levels: {'weak': {'echo\_rate': 0.6, 'inversion\_rate': 0.65, 'kv\_inversion\_rate': 0.75, 'act\_noise': 0.7, 'tee\_only\_window\_catch': 0.1, 'timing\_hit\_gain\_ms': 0.75}, 'default': {}, 'strong': {'echo\_rate': 0.95, 'inversion\_rate': 0.97, 'kv\_inversion\_rate': 1.0, 'act\_noise': 0.15, 'tee\_only\_window\_catch': 0.4, 'timing\_hit\_gain\_ms': 3.0}}}
+\label{tab:fig4_data_attacker_strength}
+\begin{tabular}{lrrrrrr}
+\hline
+Defence & weak & default & strong & rank weak & rank default & rank strong \\
+\hline
+Unprotected & 73.9 $\pm$ 0.7 & 84.0 $\pm$ 0.3 & 88.7 $\pm$ 0.2 & 9 & 9 & 9 \\
+TEE-only & 45.8 $\pm$ 0.6 & 55.4 $\pm$ 0.4 & 63.0 $\pm$ 0.3 & 8 & 8 & 8 \\
+Output-noise & 44.6 $\pm$ 0.5 & 50.6 $\pm$ 0.5 & 53.0 $\pm$ 0.5 & 7 & 6 & 6 \\
+InferDPT-style & 24.3 $\pm$ 0.9 & 26.1 $\pm$ 0.7 & 26.7 $\pm$ 0.7 & 2 & 2 & 2 \\
+PrivacyAsst-style & 31.5 $\pm$ 0.8 & 34.1 $\pm$ 0.9 & 35.3 $\pm$ 0.9 & 5 & 5 & 5 \\
+Penetralium-style & 41.7 $\pm$ 0.9 & 51.2 $\pm$ 0.5 & 57.7 $\pm$ 0.7 & 6 & 7 & 7 \\
+Our pipeline (native TEE model) & 17.4 $\pm$ 0.6 & 18.9 $\pm$ 0.6 & 19.6 $\pm$ 0.6 & 1 & 1 & 1 \\
+Our pipeline (emulated, no isolation) & 31.2 $\pm$ 1.0 & 33.6 $\pm$ 0.9 & 34.6 $\pm$ 0.8 & 4 & 3 & 3 \\
+Our pipeline (emulated, throttled) & 31.2 $\pm$ 1.0 & 33.7 $\pm$ 0.9 & 34.7 $\pm$ 0.8 & 3 & 4 & 4 \\
+\hline
+\end{tabular}
+\end{table}
