@@ -264,5 +264,6 @@ for lx, (ec, t) in zip([6, 38, 75], [(PRIV_A, 'Privacy layer (1, 2)'), (SEC_A, '
     ax.add_patch(Rectangle((lx, 1.4), 2.6, 2.0, fc='white', ec=ec, lw=1.8))
     ax.text(lx + 3.6, 2.4, t, va='center', fontsize=S, color=INK)
 
-fig.savefig(os.path.join(OUT, 'fig2_architecture.png'), dpi=400, bbox_inches='tight', pad_inches=0.05)
+fig.savefig(os.path.join(OUT, 'fig2_architecture.png'), dpi=400, bbox_inches='tight', pad_inches=0.05,
+            metadata={'Author': 'Sheikh Tahir Bakhsh', 'Title': 'fig2_architecture', 'Software': None})
 print('wrote', os.path.join(OUT, 'fig2_architecture.png'))

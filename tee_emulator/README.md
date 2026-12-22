@@ -1,6 +1,6 @@
 # Secure-world prototype on OP-TEE (emulated)
 
-This folder runs part of Our pipeline's secure path inside a real TrustZone trusted execution environment,
+This folder runs part of the pipeline's secure path inside a real TrustZone trusted execution environment,
 OP-TEE 4.4.0, on an emulated Arm board (QEMU 8.2.2 `virt`, two Cortex-A57 cores, TF-A v2.12.0, Linux 6.6).
 The secure-world software is real; the hardware is emulated, so **timings are relative, not hardware timings**.
 

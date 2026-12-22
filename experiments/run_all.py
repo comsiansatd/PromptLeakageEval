@@ -1,6 +1,6 @@
 # Reproduction package for the prompt-leakage evaluation. Authors: R. A. Alsemmeari, S. T. Bakhsh, N. Z. Jhanjhi, M. Humayun.
 # Contact: Sheikh Tahir Bakhsh, Cardiff Metropolitan University (sbakhsh@cardiffmet.ac.uk)
-"""Rebuild every table and figure of the Our pipeline paper from fresh runs.
+"""Rebuild every table and figure of the paper from fresh runs.
 
     python experiments/run_all.py                 # default size (~30-40 min on 2 CPU cores)
     python experiments/run_all.py --quick         # smoke test (~5 min)

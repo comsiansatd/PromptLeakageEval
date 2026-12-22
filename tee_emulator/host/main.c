@@ -1,4 +1,4 @@
-/* Our pipeline secure-world prototype, normal-world client: loads AES-GCM encrypted KV caches into the TA,
+/* Secure-world prototype, normal-world client: loads AES-GCM encrypted KV caches into the TA,
  * runs attention steps inside the TA and, for comparison, the same plaintext computation in the normal world. */
 #include <err.h>
 #include <math.h>

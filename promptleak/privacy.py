@@ -2,7 +2,7 @@
 # Contact: Sheikh Tahir Bakhsh, Cardiff Metropolitan University (sbakhsh@cardiffmet.ac.uk)
 """Privacy layer: fragmentation (Eq. 2), budget schedule (Eq. 4) and DP substitution (Eq. 3).
 
-Fragmentation note: the Our pipeline design partitions a Universal Dependencies parse tree
+Fragmentation note: the pipeline design partitions a Universal Dependencies parse tree
 into subtrees. Without a parser dependency, the default here partitions the
 token sequence into contiguous spans (a UD subtree of a projective parse is a
 contiguous span, so this is the projective special case) by greedy contraction

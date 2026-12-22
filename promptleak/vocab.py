@@ -2,7 +2,7 @@
 # Contact: Sheikh Tahir Bakhsh, Cardiff Metropolitan University (sbakhsh@cardiffmet.ac.uk)
 """Vocabulary, token embeddings and fixed candidate cells (Stage 2 offline step).
 
-The Our pipeline design clusters each part-of-speech class of the model's input-embedding
+The pipeline design clusters each part-of-speech class of the model's input-embedding
 table into cells of K_c = 64 tokens with k-means. Here:
 
 * embeddings: when a Hugging Face model is supplied (``hf_model``), its input

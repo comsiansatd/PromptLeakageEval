@@ -9,5 +9,5 @@
 #endif
 #define TA_DATA_SIZE SECU_HEAP
 #define TA_VERSION "1.0"
-#define TA_DESCRIPTION "Our pipeline secure KV prototype"
+#define TA_DESCRIPTION "Secure KV prototype"
 #endif

@@ -55,7 +55,7 @@ def save_table(name, header, rows, outdir, caption=""):
         f.write("\n".join(tex) + "\n")
 
 
-# In figures the evaluated pipeline is called "Our pipeline", as in the paper; "Our pipeline" is the code name.
+# Display name of the evaluated pipeline in figures, as in the paper.
 DISPLAY = {"Our pipeline": "Our pipeline"}
 
 

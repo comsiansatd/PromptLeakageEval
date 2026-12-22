@@ -2,7 +2,7 @@
 # Contact: Sheikh Tahir Bakhsh, Cardiff Metropolitan University (sbakhsh@cardiffmet.ac.uk)
 """Stage 1a: sensitive-token detector, sigma_t = alpha * p_ner + beta * r_t (Eq. 1).
 
-The Our pipeline design allows a transformer detector (e.g. a fine-tuned DistilBERT).
+The pipeline design allows a transformer detector (e.g. a fine-tuned DistilBERT).
 The default used for every result in the paper is a light, CPU-only token classifier (logistic regression on
 hashed contextual features) so the package runs anywhere. It is trained on the
 English training split only, which produces the paper's

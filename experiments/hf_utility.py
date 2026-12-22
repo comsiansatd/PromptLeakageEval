@@ -3,7 +3,7 @@
 """Real-benchmark utility (paper Section 5.7) on a device with a Hugging Face model.
 
 NOT run in the default pipeline and not tested in the build environment (no
-model weights there). It sanitises each benchmark prompt with the Our pipeline
+model weights there). It sanitises each benchmark prompt with the pipeline
 privacy layer (cells built from the model's own input embeddings), runs greedy
 decoding, and scores MMLU accuracy and GSM8K exact match, unprotected vs
 Our pipeline.

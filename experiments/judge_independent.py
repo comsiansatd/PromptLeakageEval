@@ -94,7 +94,7 @@ print("FINISHED:", len(done), "verdicts in", OUT_PATH)
 def build():
     it = items()
     b85 = base64.b85encode(lzma.compress(json.dumps(it).encode(), preset=9 | lzma.PRESET_EXTREME)).decode()
-    md = ("# Our pipeline: independent judge (Phi-3.5-mini-instruct)\n\n"
+    md = ("# Independent judge (Phi-3.5-mini-instruct)\n\n"
           f"Scores {len(it)} saved entity answers of the 7B models with a judge from another model family. "
           "**Settings (right-hand panel):** Accelerator = GPU T4 x2, Internet = On. Then **Save Version > Save & Run All**. "
           "Takes about 20 to 40 minutes. When the last cell prints FINISHED, download `judge_phi35_results.json.gz` from Output.")
@@ -111,21 +111,21 @@ def build():
 def build_colab():
     it = items()
     b85 = base64.b85encode(lzma.compress(json.dumps(it).encode(), preset=9 | lzma.PRESET_EXTREME)).decode()
-    md = ("# Our pipeline: independent judge (Phi-3.5-mini-instruct), Google Colab version\n\n"
+    md = ("# Independent judge (Phi-3.5-mini-instruct), Google Colab version\n\n"
           f"Scores {len(it)} saved entity answers of the 7B models with a judge from another model family.\n\n"
           "**Runtime > Change runtime type > L4 GPU** (T4 also works), then **Runtime > Run all**, and allow Google Drive. "
-          "Takes about 20 to 40 minutes. Results go to `MyDrive/Our pipeline/judge_phi35_results.json.gz`; if Colab disconnects, Run all again "
-          "and it continues. When the last cell prints FINISHED, send that file.")
+          "Takes about 20 to 40 minutes. Results go to `MyDrive/PromptLeakageEval/judge_phi35_results.json.gz`; if Colab disconnects, Run all again "
+          "and it continues. The run is complete when the last cell prints FINISHED.")
     cell = lambda src, kind="code": ({"cell_type": kind, "metadata": {}, "source": src, **({"outputs": [], "execution_count": None} if kind == "code" else {})})
     code = NB_CODE.replace('OUT_PATH = "/kaggle/working/judge_phi35_results.json.gz"',
-                           'OUT_PATH = "/content/drive/MyDrive/Our pipeline/judge_phi35_results.json.gz"')
+                           'OUT_PATH = "/content/drive/MyDrive/PromptLeakageEval/judge_phi35_results.json.gz"')
     nb = {"nbformat": 4, "nbformat_minor": 5,
           "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}, "accelerator": "GPU",
                        "colab": {"gpuType": "L4", "provenance": []}},
           "cells": [cell(md, "markdown"),
                     cell("import torch, os\nassert torch.cuda.is_available(), 'No GPU: Runtime > Change runtime type > L4 GPU'\n"
                          "print(torch.cuda.get_device_name(0))\nfrom google.colab import drive\ndrive.mount('/content/drive')\n"
-                         "os.makedirs('/content/drive/MyDrive/Our pipeline', exist_ok=True)"),
+                         "os.makedirs('/content/drive/MyDrive/PromptLeakageEval', exist_ok=True)"),
                     cell(f'ITEMS_B85 = "{b85}"'), cell(code)]}
     path = os.path.join(ROOT, "experiments", "colab_judge_phi35.ipynb")
     json.dump(nb, open(path, "w"), indent=1)
