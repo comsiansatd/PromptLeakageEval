@@ -1,4 +1,4 @@
-# Reproducible environment for the Our pipeline package
+# Reproducible environment for the reproduction package
 FROM python:3.13.18-slim
 WORKDIR /promptleak
 COPY requirements-lock.txt .

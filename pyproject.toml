@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "promptleak"
 version = "0.1.0"
-description = "Reproduction package for Our pipeline: privacy-preserving on-device LLM prompt processing"
+description = "Reproduction package: differential privacy and trusted execution against prompt leakage in local LLM inference"
 authors = [
   { name = "Rayan A. Alsemmeari" },
   { name = "Sheikh Tahir Bakhsh", email = "sbakhsh@cardiffmet.ac.uk" },
